@@ -1,1 +1,7 @@
+
 /bin/
+/.DS_Store
+*.db
+*.class
+.classpath
+.project
