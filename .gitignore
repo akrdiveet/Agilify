@@ -1,1 +1,9 @@
 /bin/
+.DS_Store
+src/.DS_Store
+app.db
+test.db
+*.class
+/bin/
+*.log
+
