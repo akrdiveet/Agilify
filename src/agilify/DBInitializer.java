@@ -2,8 +2,10 @@ package agilify;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 
 public class DBInitializer {
+
 	private static final String DB_URL = "jdbc:sqlite:app.db";
 	private static final String CREATE_USER_TABLE = "CREATE TABLE IF NOT EXISTS Users (\n"
 			+ "    ID INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -13,17 +15,53 @@ public class DBInitializer {
 			+ "    Role TEXT NOT NULL,"
 			+ "    Password TEXT NOT NULL"
 			+ ");";
-	
-	
+
+    //Default user creation SQL
+    private static final String DEFAULT_USER_CREATION =
+            "INSERT OR IGNORE INTO Users (FirstName, LastName, UserName, Role, Password) VALUES " +
+                    "('John', 'Smith', 'johnsmith', 'Stakeholder', 'Stake123')," +
+                    "('Cody', 'Williams', 'codywilliams', 'Product Owner', 'Product123')," +
+                    "('Hayley', 'Jones', 'hayleyjones', 'Developer', 'Dev123')," +
+                    "('Sarah', 'Lee', 'sarahlee', 'Scrum Master', 'Scrum123');";
+
+    //View Default users SQL
+    private static final String VIEW_DEFAULT_USERS = "SELECT * FROM Users";
+
+
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
     }
 
     public static void initializeDB() {
+
         try (Connection conn = connectToDb()) {
             var stmt = conn.createStatement();
             stmt.execute(CREATE_USER_TABLE);
             System.out.println("Database initialized successfully!");
+
+
+            //Execute default user SQL and display output message
+            int rowsAffected = stmt.executeUpdate(DEFAULT_USER_CREATION);
+            if (rowsAffected > 0) {
+                System.out.println("Default users inserted successfully.");
+            } else {
+                System.out.println("Default users already exist. No action taken.");
+            }
+
+            //Print all default users
+            System.out.println("\n--- Printing all users ---");
+            try (ResultSet rs = stmt.executeQuery(VIEW_DEFAULT_USERS)) {
+                while (rs.next()) {
+                    System.out.println(
+                            "ID: " + rs.getInt("ID") +
+                                    ", FirstName: " + rs.getString("FirstName") +
+                                    ", LastName: " + rs.getString("LastName") +
+                                    ", UserName: " + rs.getString("UserName") +
+                                    ", Role: " + rs.getString("Role")
+                    );
+                }
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
