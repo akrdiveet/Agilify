@@ -21,15 +21,11 @@ public class LoginUI extends JFrame {
 	private JPanel contentPane;
 	private JTextField username;
 	private JPasswordField password;
-	private final Authenticator authenticator;
 
 	/**
 	 * Create the frame.
 	 */
 	public LoginUI() {
-		
-		this.authenticator = new DbAuthenticator();
-		
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		contentPane = new JPanel();
@@ -48,19 +44,6 @@ public class LoginUI extends JFrame {
 		JButton btnNewButton = new JButton("Login");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				String user = username.getText();
-                String pass = new String(password.getPassword());
-
-                if (authenticator.validate(user, pass)) {
-                    JOptionPane.showMessageDialog(LoginUI.this,
-                            "Login Successful! Redirecting to homepage...");
-                    // You can later open HomePage here if desired
-                } else {
-                    JOptionPane.showMessageDialog(LoginUI.this,
-                            "Invalid username or password.",
-                            "Login Failed",
-                            JOptionPane.ERROR_MESSAGE);
-                }
 			}
 		});
 		GroupLayout gl_contentPane = new GroupLayout(contentPane);
