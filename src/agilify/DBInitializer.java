@@ -28,7 +28,7 @@ public class DBInitializer {
     private static final String VIEW_DEFAULT_USERS = "SELECT * FROM Users";
 
     //Storming session table creation SQL
-    private static final String CREATE_STORMINGSESSION_TABLE =
+    private static final String CREATE_STORMING_SESSION_TABLE =
             "CREATE TABLE IF NOT EXISTS StormingSessions (" +
                 "ID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "Title TEXT NOT NULL," +
@@ -58,7 +58,7 @@ public class DBInitializer {
             }
 
             //Execute storming session table SQL
-            stmt.execute(CREATE_STORMINGSESSION_TABLE);
+            stmt.execute(CREATE_STORMING_SESSION_TABLE);
             System.out.println("Storming session table initialized successfully!");
 
 
