@@ -27,6 +27,15 @@ public class DBInitializer {
     //View Default users SQL
     private static final String VIEW_DEFAULT_USERS = "SELECT * FROM Users";
 
+    //Storming session table creation SQL
+    private static final String CREATE_STORMING_SESSION_TABLE =
+            "CREATE TABLE IF NOT EXISTS StormingSessions (" +
+                "ID INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "Title TEXT NOT NULL," +
+                "Description TEXT NOT NULL," +
+                "Tags TEXT," +
+                "CreationDate DATETIME NOT NULL);";
+
 
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
@@ -47,6 +56,11 @@ public class DBInitializer {
             } else {
                 System.out.println("Default users already exist. No action taken.");
             }
+
+            //Execute storming session table SQL
+            stmt.execute(CREATE_STORMING_SESSION_TABLE);
+            System.out.println("Storming session table initialized successfully!");
+
 
             //Print all default users
             System.out.println("\n--- Printing all users ---");
