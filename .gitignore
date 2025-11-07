@@ -1,7 +1,10 @@
 
 /bin/
-/.DS_Store
-*.db
+.DS_Store
+src/.DS_Store
+app.db
+test.db
 *.class
-.classpath
-.project
+/bin/
+*.log
+
