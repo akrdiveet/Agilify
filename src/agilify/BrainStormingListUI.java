@@ -1,0 +1,219 @@
+package agilify;
+
+import javax.swing.*;
+import javax.swing.table.*;
+import java.awt.*;
+import java.util.List;
+
+public class BrainStormingListUI extends JFrame {
+    private JTable table;
+    private DefaultTableModel model;
+
+    public BrainStormingListUI() {
+        setTitle("Storming Sessions");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1000, 580);
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(Color.decode("#F5F5F5"));
+        setLayout(new BorderLayout(0, 15));
+
+        // DB ready
+        SessionDAO.ensureTable();
+
+        // ===== HEADER (title + create button on the right) =====
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(Color.WHITE);
+        header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
+
+        JLabel heading = new JLabel("Storming Sessions");
+        heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
+        header.add(heading, BorderLayout.WEST);
+
+      
+
+        add(header, BorderLayout.NORTH);
+
+        // ===== SEARCH BAR (Title | Description | Tags | Date) =====
+        JPanel search = new JPanel(new GridBagLayout());
+        search.setBackground(Color.WHITE);
+        search.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 20, 8, 20),
+                BorderFactory.createTitledBorder("Search")));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(8, 8, 8, 8);
+        gc.fill = GridBagConstraints.HORIZONTAL;
+
+        JTextField tTitle = new JTextField(); hint(tTitle, "Title...");
+        JTextField tDesc  = new JTextField(); hint(tDesc , "Description...");
+        JTextField tTags  = new JTextField(); hint(tTags , "Tags...");
+        JTextField tDate  = new JTextField(); hint(tDate , "Date...");
+
+        gc.gridx=0; gc.gridy=0; gc.weightx=0; search.add(new JLabel("Search by Title"), gc);
+        gc.gridx=1; gc.weightx=1; search.add(tTitle, gc);
+        gc.gridx=2; gc.weightx=0; search.add(new JLabel("Search by Description"), gc);
+        gc.gridx=3; gc.weightx=1; search.add(tDesc, gc);
+
+        gc.gridx=0; gc.gridy=1; gc.weightx=0; search.add(new JLabel("Search by Tags"), gc);
+        gc.gridx=1; gc.weightx=1; search.add(tTags, gc);
+        gc.gridx=2; gc.weightx=0; search.add(new JLabel("Search by Created Date"), gc);
+        gc.gridx=3; gc.weightx=1; search.add(tDate, gc);
+
+        add(search, BorderLayout.CENTER);
+
+        // ===== TABLE CARD (Title | Description | Tags | Created | Actions) =====
+        model = new DefaultTableModel(
+                new Object[]{"ID","Title","Description","Tags","Created","Actions"}, 0) {
+            @Override public boolean isCellEditable(int r,int c){ return c==5; }
+        };
+
+        table = new JTable(model);
+        table.setRowHeight(32);
+        table.setShowGrid(true);
+        table.setGridColor(new Color(220,220,220));
+        table.setFillsViewportHeight(true);
+        JTableHeader th = table.getTableHeader();
+        th.setFont(th.getFont().deriveFont(Font.BOLD));
+        th.setBackground(new Color(232,232,232));
+        th.setReorderingAllowed(false);
+
+        // hide ID column (still accessible for Edit)
+        TableColumn idCol = table.getColumnModel().getColumn(0);
+        idCol.setMinWidth(0); idCol.setMaxWidth(0); idCol.setPreferredWidth(0);
+
+        // column sizing like your mock
+        table.getColumnModel().getColumn(1).setPreferredWidth(240); // Title
+        table.getColumnModel().getColumn(2).setPreferredWidth(420); // Description
+        table.getColumnModel().getColumn(3).setPreferredWidth(160); // Tags
+        table.getColumnModel().getColumn(4).setPreferredWidth(120); // Created
+        table.getColumnModel().getColumn(5).setPreferredWidth(90);  // Actions
+
+        // Edit button per row
+        table.getColumn("Actions").setCellRenderer(new ButtonRenderer());
+        table.getColumn("Actions").setCellEditor(new ButtonEditor());
+
+        JScrollPane scroll = new JScrollPane(table);
+        JPanel tableCard = new JPanel(new BorderLayout());
+        tableCard.setBackground(Color.WHITE);
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 20, 20, 20),
+                BorderFactory.createTitledBorder("")));
+        tableCard.add(scroll, BorderLayout.CENTER);
+
+        // footer with Refresh (right)
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
+        footer.setBackground(Color.WHITE);
+        JButton refresh = new JButton("Refresh");
+        refresh.setFocusPainted(false);
+        refresh.addActionListener(e -> load());
+        footer.add(refresh);
+        tableCard.add(footer, BorderLayout.SOUTH);
+
+        add(tableCard, BorderLayout.SOUTH);
+
+        // ===== filtering: type to filter =====
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
+        table.setRowSorter(sorter);
+        java.awt.event.KeyAdapter ka = new java.awt.event.KeyAdapter(){
+            public void keyReleased(java.awt.event.KeyEvent e){
+                java.util.List<RowFilter<Object,Object>> fs = new java.util.ArrayList<>();
+                if (!tTitle.getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tTitle.getText()), 1));
+                if (!tDesc .getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tDesc .getText()), 2));
+                if (!tTags .getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tTags .getText()), 3));
+                if (!tDate .getText().isBlank()) fs.add(RowFilter.regexFilter(java.util.regex.Pattern.quote(tDate .getText()), 4));
+                sorter.setRowFilter(fs.isEmpty()? null : RowFilter.andFilter(fs));
+            }
+        };
+        tTitle.addKeyListener(ka); tDesc.addKeyListener(ka); tTags.addKeyListener(ka); tDate.addKeyListener(ka);
+
+        // show data by default (Task #47)
+        load();
+    }
+
+    /** Fill table from DB */
+    private void load() {
+        model.setRowCount(0);
+        List<Session> rows = SessionDAO.listAll();
+        for (Session s : rows) {
+            model.addRow(new Object[]{ s.id, s.title, s.description, s.tags, s.createdDate, "Edit" });
+        }
+    }
+
+    // ===== Button cell render/editor =====
+    private static class ButtonRenderer extends JButton implements TableCellRenderer {
+        ButtonRenderer(){ setOpaque(true); setText("Edit"); setFocusPainted(false); }
+        public Component getTableCellRendererComponent(JTable t,Object v,boolean s,boolean f,int r,int c){ return this; }
+    }
+    private class ButtonEditor extends DefaultCellEditor {
+        private final JButton btn = new JButton("Edit");
+        private int row = -1;
+        ButtonEditor(){ super(new JCheckBox());
+            btn.setFocusPainted(false);
+            btn.addActionListener(e -> { if(row>=0){ editRow(row); } fireEditingStopped(); });
+        }
+        public Component getTableCellEditorComponent(JTable t,Object v,boolean s,int r,int c){ row=r; return btn; }
+        public Object getCellEditorValue(){ return "Edit"; }
+    }
+
+    /** Simple edit dialog that saves and reloads */
+    private void editRow(int row) {
+        int id      = (int)    model.getValueAt(row, 0);
+        String title= (String) model.getValueAt(row, 1);
+        String desc = (String) model.getValueAt(row, 2);
+        String tags = (String) model.getValueAt(row, 3);
+
+        JTextField fTitle = new JTextField(title);
+        JTextArea  fDesc  = new JTextArea(desc, 6, 32);
+        JTextField fTags  = new JTextField(tags == null ? "" : tags);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(6,6,6,6);
+        gc.gridx=0; gc.gridy=0; gc.anchor=GridBagConstraints.WEST;
+        form.add(new JLabel("Title *"), gc);
+        gc.gridx=1; gc.fill=GridBagConstraints.HORIZONTAL; gc.weightx=1.0;
+        form.add(fTitle, gc);
+
+        gc.gridx=0; gc.gridy++; gc.weightx=0; gc.fill=GridBagConstraints.NONE;
+        form.add(new JLabel("Description *"), gc);
+        gc.gridx=1; gc.fill=GridBagConstraints.BOTH; gc.weighty=1.0;
+        form.add(new JScrollPane(fDesc), gc);
+
+        gc.gridx=0; gc.gridy++; gc.weighty=0; gc.fill=GridBagConstraints.NONE;
+        form.add(new JLabel("Tags"), gc);
+        gc.gridx=1; gc.fill=GridBagConstraints.HORIZONTAL;
+        form.add(fTags, gc);
+
+        int res = JOptionPane.showConfirmDialog(this, form, "Edit Session", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res == JOptionPane.OK_OPTION) {
+            if (fTitle.getText().trim().isEmpty() || fDesc.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Title and Description are required.", "Validation", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            SessionDAO.update(id, fTitle.getText().trim(), fDesc.getText().trim(), fTags.getText().trim());
+            load();
+        }
+    }
+
+    /** Placeholder text helper */
+    private static void hint(JTextField field, String text) {
+        field.setForeground(Color.GRAY);
+        field.setText(text);
+        field.addFocusListener(new java.awt.event.FocusAdapter(){
+            public void focusGained(java.awt.event.FocusEvent e){
+                if(field.getText().equals(text)){ field.setText(""); field.setForeground(Color.BLACK); }
+            }
+            public void focusLost(java.awt.event.FocusEvent e){
+                if(field.getText().isBlank()){ field.setText(text); field.setForeground(Color.GRAY); }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        // Optional: nicer default look
+        try {
+            for (UIManager.LookAndFeelInfo i : UIManager.getInstalledLookAndFeels())
+                if ("Nimbus".equals(i.getName())) UIManager.setLookAndFeel(i.getClassName());
+        } catch (Exception ignored) {}
+        SwingUtilities.invokeLater(() -> new BrainStormingListUI().setVisible(true));
+    }
+}
