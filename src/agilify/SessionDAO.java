@@ -1,23 +1,18 @@
 package agilify;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-
 public class SessionDAO {
-    // Use an absolute path so both Create and List hit the same file in Eclipse
     private static final String DB_PATH = java.nio.file.Paths
             .get(System.getProperty("user.dir"), "app.db").toString();
     private static final String DB_URL = "jdbc:sqlite:" + DB_PATH;
 
-    // --- helper: which table exists? (StormingSessions or Sessions) ---
     private static String resolveTableName(Connection c) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT name FROM sqlite_master WHERE type='table' AND (name='StormingSessions' OR name='Sessions') LIMIT 1");
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getString(1);
         }
-        // if neither exists, create StormingSessions (matches your mockups)
         try (Statement st = c.createStatement()) {
             st.execute("""
                 CREATE TABLE IF NOT EXISTS StormingSessions (
@@ -31,13 +26,11 @@ public class SessionDAO {
         }
         return "StormingSessions";
     }
-
     public static void ensureTable() {
         try (Connection c = DriverManager.getConnection(DB_URL)) {
-            resolveTableName(c); // creates StormingSessions if nothing exists
+            resolveTableName(c); // creates Stormingsessions if noting is there
         } catch (Exception e) { e.printStackTrace(); }
     }
-
     public static List<Session> listAll() {
         List<Session> out = new ArrayList<>();
         try (Connection c = DriverManager.getConnection(DB_URL)) {
@@ -73,7 +66,7 @@ public class SessionDAO {
         } catch (Exception e) { e.printStackTrace(); }
     }
 
-    // handy to test quickly
+  // testing here quick
     public static void insert(String title, String desc, String tags) {
         try (Connection c = DriverManager.getConnection(DB_URL)) {
             String table = resolveTableName(c);
@@ -87,8 +80,7 @@ public class SessionDAO {
             }
         } catch (Exception e) { e.printStackTrace(); }
     }
-
-    // debug helpers
+//debug
     public static String dbPath() { return DB_PATH; }
     public static int count() {
         try (Connection c = DriverManager.getConnection(DB_URL)) {

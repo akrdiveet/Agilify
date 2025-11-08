@@ -1,5 +1,4 @@
 package agilify;
-
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
@@ -16,11 +15,9 @@ public class BrainStormingListUI extends JFrame {
         setLocationRelativeTo(null);
         getContentPane().setBackground(Color.decode("#F5F5F5"));
         setLayout(new BorderLayout(0, 15));
-
-        // DB ready
+     
         SessionDAO.ensureTable();
 
-        // ===== HEADER (title + create button on the right) =====
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
@@ -29,11 +26,8 @@ public class BrainStormingListUI extends JFrame {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
 
-      
-
         add(header, BorderLayout.NORTH);
 
-        // ===== SEARCH BAR (Title | Description | Tags | Date) =====
         JPanel search = new JPanel(new GridBagLayout());
         search.setBackground(Color.WHITE);
         search.setBorder(BorderFactory.createCompoundBorder(
@@ -60,7 +54,6 @@ public class BrainStormingListUI extends JFrame {
 
         add(search, BorderLayout.CENTER);
 
-        // ===== TABLE CARD (Title | Description | Tags | Created | Actions) =====
         model = new DefaultTableModel(
                 new Object[]{"ID","Title","Description","Tags","Created","Actions"}, 0) {
             @Override public boolean isCellEditable(int r,int c){ return c==5; }
@@ -76,7 +69,7 @@ public class BrainStormingListUI extends JFrame {
         th.setBackground(new Color(232,232,232));
         th.setReorderingAllowed(false);
 
-        // hide ID column (still accessible for Edit)
+        // this will hide the colunm
         TableColumn idCol = table.getColumnModel().getColumn(0);
         idCol.setMinWidth(0); idCol.setMaxWidth(0); idCol.setPreferredWidth(0);
 
@@ -87,7 +80,7 @@ public class BrainStormingListUI extends JFrame {
         table.getColumnModel().getColumn(4).setPreferredWidth(120); // Created
         table.getColumnModel().getColumn(5).setPreferredWidth(90);  // Actions
 
-        // Edit button per row
+        // working on edit button for rows
         table.getColumn("Actions").setCellRenderer(new ButtonRenderer());
         table.getColumn("Actions").setCellEditor(new ButtonEditor());
 
@@ -110,7 +103,7 @@ public class BrainStormingListUI extends JFrame {
 
         add(tableCard, BorderLayout.SOUTH);
 
-        // ===== filtering: type to filter =====
+        // filtering
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
         table.setRowSorter(sorter);
         java.awt.event.KeyAdapter ka = new java.awt.event.KeyAdapter(){
@@ -124,8 +117,7 @@ public class BrainStormingListUI extends JFrame {
             }
         };
         tTitle.addKeyListener(ka); tDesc.addKeyListener(ka); tTags.addKeyListener(ka); tDate.addKeyListener(ka);
-
-        // show data by default (Task #47)
+        // this will show data by default
         load();
     }
 
@@ -137,8 +129,6 @@ public class BrainStormingListUI extends JFrame {
             model.addRow(new Object[]{ s.id, s.title, s.description, s.tags, s.createdDate, "Edit" });
         }
     }
-
-    // ===== Button cell render/editor =====
     private static class ButtonRenderer extends JButton implements TableCellRenderer {
         ButtonRenderer(){ setOpaque(true); setText("Edit"); setFocusPainted(false); }
         public Component getTableCellRendererComponent(JTable t,Object v,boolean s,boolean f,int r,int c){ return this; }
@@ -154,7 +144,6 @@ public class BrainStormingListUI extends JFrame {
         public Object getCellEditorValue(){ return "Edit"; }
     }
 
-    /** Simple edit dialog that saves and reloads */
     private void editRow(int row) {
         int id      = (int)    model.getValueAt(row, 0);
         String title= (String) model.getValueAt(row, 1);
@@ -193,8 +182,6 @@ public class BrainStormingListUI extends JFrame {
             load();
         }
     }
-
-    /** Placeholder text helper */
     private static void hint(JTextField field, String text) {
         field.setForeground(Color.GRAY);
         field.setText(text);
@@ -207,9 +194,7 @@ public class BrainStormingListUI extends JFrame {
             }
         });
     }
-
     public static void main(String[] args) {
-        // Optional: nicer default look
         try {
             for (UIManager.LookAndFeelInfo i : UIManager.getInstalledLookAndFeels())
                 if ("Nimbus".equals(i.getName())) UIManager.setLookAndFeel(i.getClassName());
