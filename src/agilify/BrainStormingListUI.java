@@ -10,7 +10,7 @@ public class BrainStormingListUI extends JFrame {
 
     public BrainStormingListUI() {
         setTitle("Storming Sessions");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1000, 580);
         setLocationRelativeTo(null);
         getContentPane().setBackground(Color.decode("#F5F5F5"));
