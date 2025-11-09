@@ -65,6 +65,32 @@ public class SessionDAO {
             }
         } catch (Exception e) { e.printStackTrace(); }
     }
+    public static Session getSessionById(int id) {
+        try (Connection c = DriverManager.getConnection(DB_URL)) {
+            String table = resolveTableName(c);
+            String dateCol = table.equals("StormingSessions") ? "CreationDate" : "CreatedDate";
+            String sql = "SELECT ID, Title, Description, Tags, " + dateCol + " AS Created " +
+                         "FROM " + table + " WHERE ID = ? LIMIT 1";
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setInt(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return new Session(
+                            rs.getInt("ID"),
+                            rs.getString("Title"),
+                            rs.getString("Description"),
+                            rs.getString("Tags"),
+                            rs.getString("Created")
+                        );
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 
   // testing here quick
     public static void insert(String title, String desc, String tags) {

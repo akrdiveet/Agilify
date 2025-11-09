@@ -59,8 +59,8 @@ public class BrainStormingListUI extends JPanel {
 
         // Table / card
         model = new DefaultTableModel(
-                new Object[]{"ID","Title","Description","Tags","Created","Actions"}, 0) {
-            @Override public boolean isCellEditable(int r,int c){ return c==5; }
+                new Object[]{"ID","Title","Description","Tags","Created","View","Actions"}, 0) {
+            @Override public boolean isCellEditable(int r,int c){ return c==5 || c==6; } // View or Actions
         };
 
         table = new JTable(model);
@@ -68,6 +68,17 @@ public class BrainStormingListUI extends JPanel {
         table.setShowGrid(true);
         table.setGridColor(new Color(220,220,220));
         table.setFillsViewportHeight(true);
+     // Double-click a row to open the View window
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    int vr = table.getSelectedRow();
+                    if (vr < 0) return;
+                    int mr = table.convertRowIndexToModel(vr);
+                    viewRow(mr);
+                }
+            }
+        });
         JTableHeader th = table.getTableHeader();
         th.setFont(th.getFont().deriveFont(Font.BOLD));
         th.setBackground(new Color(232,232,232));
@@ -82,11 +93,14 @@ public class BrainStormingListUI extends JPanel {
         table.getColumnModel().getColumn(2).setPreferredWidth(420); // Description
         table.getColumnModel().getColumn(3).setPreferredWidth(160); // Tags
         table.getColumnModel().getColumn(4).setPreferredWidth(120); // Created
-        table.getColumnModel().getColumn(5).setPreferredWidth(90);  // Actions
+        table.getColumnModel().getColumn(5).setPreferredWidth(80);  // View
+        table.getColumnModel().getColumn(6).setPreferredWidth(90);  // Actions (Edit)
 
         // Edit button renderer/editor
         table.getColumn("Actions").setCellRenderer(new ButtonRenderer());
         table.getColumn("Actions").setCellEditor(new ButtonEditor());
+        table.getColumn("View").setCellRenderer(new ViewRenderer());
+        table.getColumn("View").setCellEditor(new ViewEditor());
 
         JScrollPane scroll = new JScrollPane(table);
         JPanel tableCard = new JPanel(new BorderLayout());
@@ -134,7 +148,7 @@ public class BrainStormingListUI extends JPanel {
         model.setRowCount(0);
         List<Session> rows = SessionDAO.listAll();
         for (Session s : rows) {
-            model.addRow(new Object[]{ s.id, s.title, s.description, s.tags, s.createdDate, "Edit" });
+        	model.addRow(new Object[]{ s.id, s.title, s.description, s.tags, s.createdDate, "View", "Edit" });
         }
     }
 
@@ -153,7 +167,41 @@ public class BrainStormingListUI extends JPanel {
         public Component getTableCellEditorComponent(JTable t,Object v,boolean s,int r,int c){ row=r; return btn; }
         public Object getCellEditorValue(){ return "Edit"; }
     }
+    private static class ViewRenderer extends JButton implements TableCellRenderer {
+        ViewRenderer() {
+            setOpaque(true);
+            setText("View");        
+            setFocusPainted(false);
+        }
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            return this;            
+        }
+    }
 
+    private class ViewEditor extends DefaultCellEditor {
+        private final JButton btn = new JButton("View");
+        private int row = -1;
+
+        ViewEditor() {
+            super(new JCheckBox());
+            btn.setFocusPainted(false);
+            btn.addActionListener(e -> {
+                if (row >= 0) {
+                    int modelRow = table.convertRowIndexToModel(row);
+                    viewRow(modelRow);              // open read-only window
+                }
+                fireEditingStopped();
+            });
+        }
+        @Override
+        public Component getTableCellEditorComponent(JTable t, Object v, boolean s, int r, int c) {
+            row = r;
+            return btn;                             // identical to your ButtonEditor
+        }
+        @Override
+        public Object getCellEditorValue() { return "View"; }
+    }
     private void editRow(int row) {
         int id      = (int)    model.getValueAt(row, 0);
         String title= (String) model.getValueAt(row, 1);
@@ -192,8 +240,16 @@ public class BrainStormingListUI extends JPanel {
             load();
         }
     }
-
-    // helper for placeholder hints; store placeholder in name so filter can ignore it
+    private void viewRow(int row) {
+        int id = (int) model.getValueAt(row, 0);
+        Session session = SessionDAO.getSessionById(id);
+        if (session != null) {
+            new ViewStormingSessionUI(session).setVisible(true);
+        } else {
+            JOptionPane.showMessageDialog(this, "Session not found!",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
     private static void hint(JTextField field, String text) {
         field.setName(text);
         field.setForeground(Color.GRAY);
