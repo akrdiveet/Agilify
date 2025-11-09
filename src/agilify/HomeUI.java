@@ -45,6 +45,8 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
 
         // Add pages (JPanel subclasses) to the content area
         contentArea.add(createHomePage(), "HOME");
+        contentArea.add(new BrainStormingListUI(), "STORMING");
+
         // HN: TO DO later once the pages are implemented
         // contentArea.add(new StormingPage(), "STORMING");
         // contentArea.add(new UserStoriesPage(), "USER_STORIES");

@@ -21,6 +21,8 @@ public class MainToolbar extends JToolBar {
     public final JButton btnStorming;
     public final JButton btnUserStories;
     public final JButton btnGrooming;
+    public final JButton btnHome;
+
 
     public interface ToolbarListener {
         void showPage(String key);
@@ -39,6 +41,14 @@ public class MainToolbar extends JToolBar {
         wrapper.add(this, BorderLayout.CENTER);
 
         // create buttons
+        
+        btnHome = new JButton("Home");
+        btnHome.setFont(new Font("Lucida Grande", Font.PLAIN, 20));
+        btnHome.addActionListener(e -> listener.showPage("HOME"));
+        add(btnHome);
+
+        addSeparator(new Dimension(20, 0));
+        
         btnStorming = new JButton("Storming Sessions");
         btnStorming.setFont(new Font("Lucida Grande", Font.PLAIN, 20));
         btnStorming.addActionListener(e -> listener.showPage("STORMING"));
