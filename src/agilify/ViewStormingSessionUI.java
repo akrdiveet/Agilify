@@ -7,13 +7,12 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import java.awt.*;
 
 /**
- * Read-only viewer for an existing Brainstorming Session
- * Used when user clicks View button in BrainStormingListUI.
+ * Read-only viewer for an existing Brainstorming Session.
+ * Opened when user clicks "View" in BrainStormingListUI.
  */
 public class ViewStormingSessionUI extends JFrame {
 
     private static final long serialVersionUID = 1L;
-    private JPanel contentPane;
 
     public ViewStormingSessionUI(Session s) {
         setTitle("Storming Session #" + s.id);
@@ -21,35 +20,70 @@ public class ViewStormingSessionUI extends JFrame {
         setBounds(100, 100, 560, 420);
         setLocationRelativeTo(null);
 
-        contentPane = new JPanel();
+        // --- Main panel setup ---
+        JPanel contentPane = new JPanel();
         contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));
+        contentPane.setBackground(Color.WHITE); // white background outside fields
         setContentPane(contentPane);
 
+        // --- Header ---
         JLabel header = new JLabel("Storming Session Details");
         header.setFont(header.getFont().deriveFont(Font.BOLD, 16f));
 
-        JLabel lblTitle = new JLabel("Title");
-        JTextField txtTitle = new JTextField(s.title);
-        txtTitle.setEditable(false);
+        // --- Colors (macOS-safe) ---
+        Color roField = UIManager.getColor("TextField.inactiveBackground");
+        Color roArea  = UIManager.getColor("TextArea.inactiveBackground");
+        if (roField == null) roField = new Color(238, 238, 238);
+        if (roArea  == null) roArea  = roField;
+        Color borderGray = new Color(210, 210, 210);
 
-        JLabel lblDesc = new JLabel("Description");
+        // --- Labels ---
+        JLabel lblTitle   = new JLabel("Title");
+        JLabel lblDesc    = new JLabel("Description");
+        JLabel lblTags    = new JLabel("Tags");
+        JLabel lblCreated = new JLabel("Created At");
+
+        // --- Title Field ---
+        JTextField txtTitle = new JTextField(s.title);
+        txtTitle.setEnabled(false);
+        txtTitle.setDisabledTextColor(Color.BLACK);
+        txtTitle.setBackground(roField);
+        txtTitle.setBorder(BorderFactory.createLineBorder(borderGray));
+
+        // --- Description Area ---
         JTextArea txtDesc = new JTextArea(s.description);
         txtDesc.setLineWrap(true);
         txtDesc.setWrapStyleWord(true);
-        txtDesc.setEditable(false);
+        txtDesc.setEnabled(false);
+        txtDesc.setDisabledTextColor(Color.BLACK);   // ensure black text
+        txtDesc.setForeground(Color.BLACK);
+        txtDesc.setBackground(roArea);
+        txtDesc.setBorder(BorderFactory.createLineBorder(borderGray));
+
         JScrollPane descScroll = new JScrollPane(txtDesc);
+        descScroll.setBorder(BorderFactory.createLineBorder(borderGray));
+        descScroll.getViewport().setBackground(roArea);
+        descScroll.setBackground(Color.WHITE);       // outer area stays white
 
-        JLabel lblTags = new JLabel("Tags");
+        // --- Tags Field ---
         JTextField txtTags = new JTextField(s.tags == null ? "" : s.tags);
-        txtTags.setEditable(false);
+        txtTags.setEnabled(false);
+        txtTags.setDisabledTextColor(Color.BLACK);
+        txtTags.setBackground(roField);
+        txtTags.setBorder(BorderFactory.createLineBorder(borderGray));
 
-        JLabel lblCreated = new JLabel("Created At");
+        // --- Created Field ---
         JTextField txtCreated = new JTextField(s.createdDate == null ? "" : s.createdDate);
-        txtCreated.setEditable(false);
+        txtCreated.setEnabled(false);
+        txtCreated.setDisabledTextColor(Color.BLACK);
+        txtCreated.setBackground(roField);
+        txtCreated.setBorder(BorderFactory.createLineBorder(borderGray));
 
+        // --- Close Button ---
         JButton btnClose = new JButton("Close");
         btnClose.addActionListener(e -> dispose());
 
+        // --- Layout ---
         GroupLayout gl = new GroupLayout(contentPane);
         gl.setAutoCreateGaps(true);
         gl.setAutoCreateContainerGaps(true);
@@ -63,9 +97,9 @@ public class ViewStormingSessionUI extends JFrame {
               .addGroup(gl.createSequentialGroup()
                    .addGroup(gl.createParallelGroup(Alignment.TRAILING, false)
                         .addComponent(lblCreated, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblTags, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblDesc, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblTitle, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(lblTags,    GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblDesc,    GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblTitle,   GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                    .addPreferredGap(ComponentPlacement.UNRELATED)
                    .addGroup(gl.createParallelGroup(Alignment.LEADING)
                         .addComponent(txtTitle)
