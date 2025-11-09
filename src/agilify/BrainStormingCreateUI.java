@@ -1,17 +1,13 @@
 package agilify;
 
 import java.awt.EventQueue;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
-import javax.swing.JLabel;
 import javax.swing.LayoutStyle.ComponentPlacement;
-import javax.swing.JTextField;
-import javax.swing.JTextArea;
-import javax.swing.JButton;
 
 public class BrainStormingCreateUI extends JFrame {
 
@@ -21,6 +17,8 @@ public class BrainStormingCreateUI extends JFrame {
 	private JTextField textField_1;
 
 	public static void main(String[] args) {
+        // DB Initialized
+        DBInitializer.initializeDB();
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				try {
@@ -61,6 +59,36 @@ public class BrainStormingCreateUI extends JFrame {
 		textField_1.setColumns(10);
 		
 		JButton btnNewButton = new JButton("Create Session");
+        // Add action on create session button
+        btnNewButton.addActionListener(e -> {
+            String title = textField.getText();
+            String desc = textArea.getText();
+            String tags = textField_1.getText();
+
+            try {
+                SaveStormingForm.createSession(title, desc, tags);
+                JOptionPane.showMessageDialog(BrainStormingCreateUI.this,
+                        "Storming session created successfully.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+                // clear form after successful creation
+                textField.setText("");
+                textArea.setText("");
+                textField_1.setText("");
+            } catch (IllegalArgumentException ex) {
+                // validation error
+                JOptionPane.showMessageDialog(BrainStormingCreateUI.this,
+                        ex.getMessage(),
+                        "Validation Error",
+                        JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(BrainStormingCreateUI.this,
+                        "An error occurred while creating the session: " + ex.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        });
 		GroupLayout gl_contentPane = new GroupLayout(contentPane);
 		gl_contentPane.setHorizontalGroup(
 			gl_contentPane.createParallelGroup(Alignment.LEADING)
