@@ -6,6 +6,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.JPasswordField;
 import javax.swing.JButton;
@@ -21,7 +22,7 @@ public class LoginUI extends JFrame {
 	private JPanel contentPane;
 	private JTextField username;
 	private JPasswordField password;
-
+	private Authenticator authenticator = new DbAuthenticator();
 	/**
 	 * Create the frame.
 	 */
@@ -44,6 +45,20 @@ public class LoginUI extends JFrame {
 		JButton btnNewButton = new JButton("Login");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				String user = username.getText();
+                String pass = new String(password.getPassword());
+
+                if (authenticator.validate(user, pass)) {
+                    HomeUI home = new HomeUI();
+                    home.setVisible(true);
+                    dispose();
+
+                } else {
+                    JOptionPane.showMessageDialog(LoginUI.this,
+                        "Invalid username or password.",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE);
+                }
 			}
 		});
 		GroupLayout gl_contentPane = new GroupLayout(contentPane);
