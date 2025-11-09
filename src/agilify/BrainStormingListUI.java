@@ -1,23 +1,24 @@
 package agilify;
+
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.regex.Pattern;
 
-public class BrainStormingListUI extends JFrame {
+public class BrainStormingListUI extends JPanel {
     private JTable table;
     private DefaultTableModel model;
 
     public BrainStormingListUI() {
-        setTitle("Storming Sessions");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 580);
-        setLocationRelativeTo(null);
-        getContentPane().setBackground(Color.decode("#F5F5F5"));
+        // as a JPanel we shouldn't call setSize / setLocation etc.
         setLayout(new BorderLayout(0, 15));
-     
+        setBackground(Color.decode("#F5F5F5"));
+
         SessionDAO.ensureTable();
 
+        // Header
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
@@ -28,6 +29,7 @@ public class BrainStormingListUI extends JFrame {
 
         add(header, BorderLayout.NORTH);
 
+        // Search panel (put in NORTH so it doesn't expand vertically)
         JPanel search = new JPanel(new GridBagLayout());
         search.setBackground(Color.WHITE);
         search.setBorder(BorderFactory.createCompoundBorder(
@@ -52,8 +54,10 @@ public class BrainStormingListUI extends JFrame {
         gc.gridx=2; gc.weightx=0; search.add(new JLabel("Search by Created Date"), gc);
         gc.gridx=3; gc.weightx=1; search.add(tDate, gc);
 
-        add(search, BorderLayout.CENTER);
+        // place the search panel above the table area
+        add(search, BorderLayout.BEFORE_FIRST_LINE);
 
+        // Table / card
         model = new DefaultTableModel(
                 new Object[]{"ID","Title","Description","Tags","Created","Actions"}, 0) {
             @Override public boolean isCellEditable(int r,int c){ return c==5; }
@@ -69,18 +73,18 @@ public class BrainStormingListUI extends JFrame {
         th.setBackground(new Color(232,232,232));
         th.setReorderingAllowed(false);
 
-        // this will hide the colunm
+        // hide the ID column
         TableColumn idCol = table.getColumnModel().getColumn(0);
         idCol.setMinWidth(0); idCol.setMaxWidth(0); idCol.setPreferredWidth(0);
 
-        // column sizing like your mock
+        // column sizing
         table.getColumnModel().getColumn(1).setPreferredWidth(240); // Title
         table.getColumnModel().getColumn(2).setPreferredWidth(420); // Description
         table.getColumnModel().getColumn(3).setPreferredWidth(160); // Tags
         table.getColumnModel().getColumn(4).setPreferredWidth(120); // Created
         table.getColumnModel().getColumn(5).setPreferredWidth(90);  // Actions
 
-        // working on edit button for rows
+        // Edit button renderer/editor
         table.getColumn("Actions").setCellRenderer(new ButtonRenderer());
         table.getColumn("Actions").setCellEditor(new ButtonEditor());
 
@@ -101,23 +105,27 @@ public class BrainStormingListUI extends JFrame {
         footer.add(refresh);
         tableCard.add(footer, BorderLayout.SOUTH);
 
-        add(tableCard, BorderLayout.SOUTH);
+        add(tableCard, BorderLayout.CENTER);
 
         // filtering
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
         table.setRowSorter(sorter);
+
         java.awt.event.KeyAdapter ka = new java.awt.event.KeyAdapter(){
             public void keyReleased(java.awt.event.KeyEvent e){
-                java.util.List<RowFilter<Object,Object>> fs = new java.util.ArrayList<>();
-                if (!tTitle.getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tTitle.getText()), 1));
-                if (!tDesc .getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tDesc .getText()), 2));
-                if (!tTags .getText().isBlank()) fs.add(RowFilter.regexFilter("(?i)"+java.util.regex.Pattern.quote(tTags .getText()), 3));
-                if (!tDate .getText().isBlank()) fs.add(RowFilter.regexFilter(java.util.regex.Pattern.quote(tDate .getText()), 4));
+                List<RowFilter<Object,Object>> fs = new ArrayList<>();
+
+                if (isRealText(tTitle)) fs.add(RowFilter.regexFilter("(?i)"+Pattern.quote(tTitle.getText()), 1));
+                if (isRealText(tDesc )) fs.add(RowFilter.regexFilter("(?i)"+Pattern.quote(tDesc .getText()), 2));
+                if (isRealText(tTags )) fs.add(RowFilter.regexFilter("(?i)"+Pattern.quote(tTags .getText()), 3));
+                if (isRealText(tDate )) fs.add(RowFilter.regexFilter(Pattern.quote(tDate .getText()), 4));
+
                 sorter.setRowFilter(fs.isEmpty()? null : RowFilter.andFilter(fs));
             }
         };
         tTitle.addKeyListener(ka); tDesc.addKeyListener(ka); tTags.addKeyListener(ka); tDate.addKeyListener(ka);
-        // this will show data by default
+
+        // populate table
         load();
     }
 
@@ -129,10 +137,12 @@ public class BrainStormingListUI extends JFrame {
             model.addRow(new Object[]{ s.id, s.title, s.description, s.tags, s.createdDate, "Edit" });
         }
     }
+
     private static class ButtonRenderer extends JButton implements TableCellRenderer {
         ButtonRenderer(){ setOpaque(true); setText("Edit"); setFocusPainted(false); }
         public Component getTableCellRendererComponent(JTable t,Object v,boolean s,boolean f,int r,int c){ return this; }
     }
+
     private class ButtonEditor extends DefaultCellEditor {
         private final JButton btn = new JButton("Edit");
         private int row = -1;
@@ -182,7 +192,10 @@ public class BrainStormingListUI extends JFrame {
             load();
         }
     }
+
+    // helper for placeholder hints; store placeholder in name so filter can ignore it
     private static void hint(JTextField field, String text) {
+        field.setName(text);
         field.setForeground(Color.GRAY);
         field.setText(text);
         field.addFocusListener(new java.awt.event.FocusAdapter(){
@@ -194,11 +207,11 @@ public class BrainStormingListUI extends JFrame {
             }
         });
     }
-    public static void main(String[] args) {
-        try {
-            for (UIManager.LookAndFeelInfo i : UIManager.getInstalledLookAndFeels())
-                if ("Nimbus".equals(i.getName())) UIManager.setLookAndFeel(i.getClassName());
-        } catch (Exception ignored) {}
-        SwingUtilities.invokeLater(() -> new BrainStormingListUI().setVisible(true));
+
+    // checks if the textfield contains user-typed content (not the placeholder)
+    private static boolean isRealText(JTextField f) {
+        String placeholder = f.getName();
+        String txt = f.getText();
+        return txt != null && !txt.isBlank() && (placeholder == null || !txt.equals(placeholder));
     }
 }
