@@ -43,6 +43,7 @@ public final class CreateSessionButton extends JPanel {
     /** Tries common create screens via reflection to avoid hard deps. */
     private static void openCreate(Window parent){
         for (String fqcn : new String[]{
+        		"agilify.BrainStormingCreateUI",
                 "agilify.CreateSessionUI",
                 "agilify.CreateStormingSessionUI",
                 "agilify.NewStormingSessionUI"}) {
