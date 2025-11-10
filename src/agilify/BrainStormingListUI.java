@@ -26,6 +26,9 @@ public class BrainStormingListUI extends JPanel {
         JLabel heading = new JLabel("Storming Sessions");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
+        
+        String role = "Product Owner"; // test
+        header.add(new CreateSessionButton(role), BorderLayout.EAST);
 
         add(header, BorderLayout.NORTH);
 
@@ -118,8 +121,13 @@ public class BrainStormingListUI extends JPanel {
         refresh.addActionListener(e -> load());
         footer.add(refresh);
         tableCard.add(footer, BorderLayout.SOUTH);
-
-        add(tableCard, BorderLayout.CENTER);
+        
+        JPanel body = new JPanel(new BorderLayout(0, 10));
+        body.setOpaque(false);
+        body.add(search, BorderLayout.NORTH);
+        body.add(tableCard, BorderLayout.CENTER);
+        
+        add(body, BorderLayout.CENTER);
 
         // filtering
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
