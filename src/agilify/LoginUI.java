@@ -49,6 +49,10 @@ public class LoginUI extends JFrame {
                 String pass = new String(password.getPassword());
 
                 if (authenticator.validate(user, pass)) {
+                	String userRole = authenticator.getUserRole(user);
+                	User loggedUser = new User(user, userRole);
+                	UserManager.getInstance().login(loggedUser);
+                	
                     HomeUI home = new HomeUI();
                     home.setVisible(true);
                     dispose();
