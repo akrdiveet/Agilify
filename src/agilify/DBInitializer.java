@@ -37,6 +37,21 @@ public class DBInitializer {
                 "CreationDate DATETIME NOT NULL);";
 
 
+    //User Story table creation SQL
+    private static final String CREATE_USER_STORY_TABLE =
+            "CREATE TABLE IF NOT EXISTS UserStories (" +
+                    "ID INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    "Title TEXT NOT NULL," +
+                    "Description TEXT NOT NULL," +
+                    "UserAcceptanceTest TEXT," +
+                    "Priority TEXT," +
+                    "BusinessValue INTEGER," +
+                    "EffortLevel INTEGER," +
+                    "Dependencies TEXT," +
+                    "Tags TEXT," +
+                    "Status TEXT);";
+
+
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
     }
@@ -61,6 +76,9 @@ public class DBInitializer {
             stmt.execute(CREATE_STORMING_SESSION_TABLE);
             System.out.println("Storming session table initialized successfully!");
 
+            //Execute User Story table SQL
+            stmt.execute(CREATE_USER_STORY_TABLE);
+            System.out.println("User Story table initialized successfully!");
 
             //Print all default users
             System.out.println("\n--- Printing all users ---");
