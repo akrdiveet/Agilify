@@ -32,6 +32,18 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         MainToolbar toolbar = new MainToolbar(this);
         toolbar.setBackground(Color.WHITE);
         toolbar.setOpaque(true);
+        
+        User loggedUser = UserManager.getInstance().getLoggedUser();
+        if (loggedUser!=null) {
+        	String role = loggedUser.getRole();
+        	switch (role.toLowerCase()) {
+        		case "stakeholder":
+        			toolbar.setUserStoriesVisible(false);
+        			toolbar.setGroomingVisible(false);
+        		default:
+        			break;
+        	}
+        }
 
         JPanel toolbarWrapper = new JPanel(new BorderLayout());
         toolbarWrapper.setBorder(new EmptyBorder(10, 10, 10, 10));

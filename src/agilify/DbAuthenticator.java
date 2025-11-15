@@ -15,4 +15,9 @@ public class DbAuthenticator implements Authenticator {
         // Use the reusable helper method for database validation
         return DBHelper.userExists(username, password);
     }
+
+	@Override
+	public String getUserRole(String username) {
+		return DBHelper.getUserRole(username);
+	}
 }

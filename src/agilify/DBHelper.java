@@ -24,4 +24,22 @@ public class DBHelper {
             return false;
         }
     }
+
+	public static String getUserRole(String username) {
+		String sql = "SELECT Role FROM Users WHERE UserName = ?";
+
+        try (Connection conn = DBInitializer.connectToDb();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                	return rs.getString("Role");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+		return "";
+	}
 }
