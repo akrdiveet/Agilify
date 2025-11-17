@@ -56,13 +56,15 @@ public class DBHelper {
             String priority,
             String dependencies,
             String tags,
-            String session,
+            String session,      // currently unused in DB insert
             int storyPoints,
             int businessValue,
             String status
     ) {
-        String sql = "INSERT INTO user_stories " +
-                     "(title, description, priority, dependencies, tags, session, story_points, business_value, status) " +
+        // Insert into UserStories table used by the list/edit screens
+        String sql = "INSERT INTO UserStories " +
+                     "(Title, Description, UserAcceptanceTest, Priority, " +
+                     "BusinessValue, EffortLevel, Dependencies, Tags, Status) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
@@ -70,12 +72,12 @@ public class DBHelper {
 
             ps.setString(1, title);
             ps.setString(2, description);
-            ps.setString(3, priority);
-            ps.setString(4, dependencies);
-            ps.setString(5, tags);
-            ps.setString(6, session);
-            ps.setInt(7, storyPoints);
-            ps.setInt(8, businessValue);
+            ps.setString(3, "");                // UAT (not captured yet from UI)
+            ps.setString(4, priority);
+            ps.setInt(5, businessValue);
+            ps.setInt(6, storyPoints);          // Story Points = EffortLevel
+            ps.setString(7, dependencies);
+            ps.setString(8, tags);
             ps.setString(9, status);
 
             int rows = ps.executeUpdate();
