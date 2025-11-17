@@ -8,6 +8,7 @@ public class CreateUserStoryUI extends JFrame {
 
     private JTextField titleField;
     private JTextArea descriptionArea;
+    private JTextArea uatArea;              // NEW: UAT field
     private JComboBox<String> priorityCombo;
     private JTextField dependenciesField;
     private JTextField tagsField;
@@ -51,9 +52,15 @@ public class CreateUserStoryUI extends JFrame {
 
         // Inputs
         titleField = new JTextField();
+
         descriptionArea = new JTextArea(4, 20);
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
+
+        // NEW: UAT text area
+        uatArea = new JTextArea(3, 20);
+        uatArea.setLineWrap(true);
+        uatArea.setWrapStyleWord(true);
 
         priorityCombo = new JComboBox<>(new String[]{"High", "Medium", "Low"});
         dependenciesField = new JTextField();
@@ -78,10 +85,16 @@ public class CreateUserStoryUI extends JFrame {
         descScroll.setBorder(createRoundedBorder());
         descScroll.getViewport().setBackground(Color.WHITE);
 
+        // NEW: UAT scrollpane styled the same
+        JScrollPane uatScroll = new JScrollPane(uatArea);
+        uatScroll.setBorder(createRoundedBorder());
+        uatScroll.getViewport().setBackground(Color.WHITE);
+
         int row = 0;
 
         addFormRow("Title *", titleField, formPanel, gbc, row++);
         addFormRow("Description *", descScroll, formPanel, gbc, row++);
+        addFormRow("User Acceptance Test", uatScroll, formPanel, gbc, row++);  // NEW ROW
         addFormRow("Priority", priorityCombo, formPanel, gbc, row++);
         addFormRow("Dependencies", dependenciesField, formPanel, gbc, row++);
         addFormRow("Tags", tagsField, formPanel, gbc, row++);
@@ -182,6 +195,7 @@ public class CreateUserStoryUI extends JFrame {
     private void saveUserStory() {
         String title = titleField.getText().trim();
         String desc = descriptionArea.getText().trim();
+        String uat = uatArea.getText().trim();  // NEW: read UAT (currently just for UI)
 
         if (title.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Title is required.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -200,6 +214,8 @@ public class CreateUserStoryUI extends JFrame {
         int bv = (int) businessValueCombo.getSelectedItem();
 
         String status = "Draft";  // default
+
+        // TODO (future story): pass UAT to DB layer once schema / DBHelper supports it.
 
         boolean success = DBHelper.createUserStory(
                 title, desc, priority, dependencies,
