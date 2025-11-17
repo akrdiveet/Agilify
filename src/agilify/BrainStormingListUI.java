@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
 public class BrainStormingListUI extends JPanel {
     private JTable table;
     private DefaultTableModel model;
+    private static final List<String> EDIT_ALLOWED_ROLES = 
+            List.of("Product Owner", "Stakeholder");
 
     public BrainStormingListUI() {
         // as a JPanel we shouldn't call setSize / setLocation etc.
@@ -27,8 +29,10 @@ public class BrainStormingListUI extends JPanel {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
         
-        String role = "Product Owner"; // test
-        header.add(new CreateSessionButton(role), BorderLayout.EAST);
+        String role = UserManager.getInstance().getLoggedUser().getRole();
+        if (EDIT_ALLOWED_ROLES.contains(role)) {
+            header.add(new CreateSessionButton(role), BorderLayout.EAST);
+        }
 
         add(header, BorderLayout.NORTH);
 
@@ -161,18 +165,34 @@ public class BrainStormingListUI extends JPanel {
     }
 
     private static class ButtonRenderer extends JButton implements TableCellRenderer {
-        ButtonRenderer(){ setOpaque(true); setText("Edit"); setFocusPainted(false); }
-        public Component getTableCellRendererComponent(JTable t,Object v,boolean s,boolean f,int r,int c){ return this; }
+        private final String role = UserManager.getInstance().getLoggedUser().getRole();
+        ButtonRenderer(){ 
+        	setOpaque(true); 
+        	setText("Edit"); 
+        	setFocusPainted(false); 
+        	}
+        public Component getTableCellRendererComponent(JTable t,Object v,boolean s,boolean f,int r,int c){ 
+        	if (!EDIT_ALLOWED_ROLES.contains(role)) {
+            return new JPanel();
+        }
+        return this; }
     }
 
     private class ButtonEditor extends DefaultCellEditor {
         private final JButton btn = new JButton("Edit");
+        private final String role = UserManager.getInstance().getLoggedUser().getRole();
         private int row = -1;
         ButtonEditor(){ super(new JCheckBox());
             btn.setFocusPainted(false);
             btn.addActionListener(e -> { if(row>=0){ editRow(row); } fireEditingStopped(); });
         }
-        public Component getTableCellEditorComponent(JTable t,Object v,boolean s,int r,int c){ row=r; return btn; }
+        public Component getTableCellEditorComponent(JTable t,Object v,boolean s,int r,int c){ 
+        	row=r; 
+	        if (!EDIT_ALLOWED_ROLES.contains(role)) {
+	            return new JPanel(); // disabled
+	        }
+	        return btn; 
+	        }
         public Object getCellEditorValue(){ return "Edit"; }
     }
     private static class ViewRenderer extends JButton implements TableCellRenderer {
