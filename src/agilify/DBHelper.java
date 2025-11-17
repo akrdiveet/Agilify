@@ -57,7 +57,7 @@ public class DBHelper {
             String dependencies,
             String tags,
             String session,      // currently unused in DB insert
-            int storyPoints,
+            int effortLevel,
             int businessValue,
             String status
     ) {
@@ -75,7 +75,7 @@ public class DBHelper {
             ps.setString(3, "");                // UAT (not captured yet from UI)
             ps.setString(4, priority);
             ps.setInt(5, businessValue);
-            ps.setInt(6, storyPoints);          // Story Points = EffortLevel
+            ps.setInt(6, effortLevel);          
             ps.setString(7, dependencies);
             ps.setString(8, tags);
             ps.setString(9, status);

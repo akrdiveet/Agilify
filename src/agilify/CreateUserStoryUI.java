@@ -13,7 +13,7 @@ public class CreateUserStoryUI extends JFrame {
     private JTextField dependenciesField;
     private JTextField tagsField;
     private JComboBox<String> sessionCombo;
-    private JComboBox<Integer> storyPointsCombo;
+    private JComboBox<Integer> effortLevelCombo;
     private JComboBox<Integer> businessValueCombo;
 
     private JButton createButton;
@@ -69,7 +69,7 @@ public class CreateUserStoryUI extends JFrame {
         sessionCombo = new JComboBox<>();
         loadStormingSessions();   // from DB
 
-        storyPointsCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
+        effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
 
         // Apply modern-ish rounded borders
@@ -78,7 +78,7 @@ public class CreateUserStoryUI extends JFrame {
         styleTextComponent(tagsField);
         styleComboBox(priorityCombo);
         styleComboBox(sessionCombo);
-        styleComboBox(storyPointsCombo);
+        styleComboBox(effortLevelCombo);
         styleComboBox(businessValueCombo);
 
         JScrollPane descScroll = new JScrollPane(descriptionArea);
@@ -99,7 +99,7 @@ public class CreateUserStoryUI extends JFrame {
         addFormRow("Dependencies", dependenciesField, formPanel, gbc, row++);
         addFormRow("Tags", tagsField, formPanel, gbc, row++);
         addFormRow("Link to Session", sessionCombo, formPanel, gbc, row++);
-        addFormRow("Story Points", storyPointsCombo, formPanel, gbc, row++);
+        addFormRow("Effort Level", effortLevelCombo, formPanel, gbc, row++);
         addFormRow("Business Value", businessValueCombo, formPanel, gbc, row++);
 
         add(formPanel, BorderLayout.CENTER);
@@ -210,7 +210,7 @@ public class CreateUserStoryUI extends JFrame {
         String dependencies = dependenciesField.getText().trim();
         String tags = tagsField.getText().trim();
         String session = (String) sessionCombo.getSelectedItem();
-        int sp = (int) storyPointsCombo.getSelectedItem();
+        int sp = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
 
         String status = "Draft";  // default
