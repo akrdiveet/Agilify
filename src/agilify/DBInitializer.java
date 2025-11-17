@@ -51,9 +51,6 @@ public class DBInitializer {
                     "Tags TEXT," +
                     "Status TEXT);";
 
-//*** Uncomment below statement if you have already created user story table in your local DB. Added UNIQUE property to "Title" column in user story table
-
-  //  private static final String DROP_USER_STORY_TABLE = "DROP TABLE UserStories";
 
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
@@ -79,9 +76,6 @@ public class DBInitializer {
             stmt.execute(CREATE_STORMING_SESSION_TABLE);
             System.out.println("Storming session table initialized successfully!");
 
-//***  Uncomment below statement if you have already created user story table in your local DB
-//            stmt.execute(DROP_USER_STORY_TABLE);
-//            System.out.println("User Story table Dropped successfully!");
 
             //Execute User Story table SQL
             stmt.execute(CREATE_USER_STORY_TABLE);
