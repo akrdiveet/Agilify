@@ -41,7 +41,7 @@ public class DBInitializer {
     private static final String CREATE_USER_STORY_TABLE =
             "CREATE TABLE IF NOT EXISTS UserStories (" +
                     "ID INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    "Title TEXT NOT NULL," +
+                    "Title TEXT UNIQUE NOT NULL," +
                     "Description TEXT NOT NULL," +
                     "UserAcceptanceTest TEXT," +
                     "Priority TEXT," +
@@ -75,6 +75,7 @@ public class DBInitializer {
             //Execute storming session table SQL
             stmt.execute(CREATE_STORMING_SESSION_TABLE);
             System.out.println("Storming session table initialized successfully!");
+
 
             //Execute User Story table SQL
             stmt.execute(CREATE_USER_STORY_TABLE);

@@ -1,0 +1,74 @@
+package agilify;
+
+// User Story Model Class for object access
+public class UserStoryModel {
+
+
+    private final int id;
+    private final String title;
+    private final String description;
+    private final String userAcceptanceTest;
+    private final String priority;
+    private final int businessValue;
+    private final int effortLevel;
+    private final String dependencies;
+    private final String tags;
+    private final String status;
+
+    // User Story constructor
+    public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
+                     String priority, int businessValue, int effortLevel,
+                     String dependencies, String tags, String status) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.userAcceptanceTest = userAcceptanceTest;
+        this.priority = priority;
+        this.businessValue = businessValue;
+        this.effortLevel = effortLevel;
+        this.dependencies = dependencies;
+        this.tags = tags;
+        this.status = status;
+    }
+
+    // Getter methods
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getUserAcceptanceTest() {
+        return userAcceptanceTest;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public int getBusinessValue() {
+        return businessValue;
+    }
+
+    public int getEffortLevel() {
+        return effortLevel;
+    }
+
+    public String getDependencies() {
+        return dependencies;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+}
