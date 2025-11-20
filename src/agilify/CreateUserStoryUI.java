@@ -3,16 +3,20 @@ package agilify;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
+import java.util.List;
 
 public class CreateUserStoryUI extends JFrame {
 
     private JTextField titleField;
     private JTextArea descriptionArea;
-    private JTextArea uatArea;              // NEW: UAT field
+    private JTextArea uatArea;
     private JComboBox<String> priorityCombo;
-    private JTextField dependenciesField;
+
+    // Multi-select lists
+    private JList<String> dependenciesList;
+    private JList<String> sessionList;
+
     private JTextField tagsField;
-    private JComboBox<String> sessionCombo;
     private JComboBox<Integer> effortLevelCombo;
     private JComboBox<Integer> businessValueCombo;
 
@@ -21,63 +25,79 @@ public class CreateUserStoryUI extends JFrame {
 
     public CreateUserStoryUI() {
         setTitle("Agilify - Create User Story");
-        setSize(800, 450);
-        setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // Layout + base background
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(Color.WHITE);
+        // Bigger default size + minimum size
+        setSize(900, 600);
+        setMinimumSize(new Dimension(820, 520));
+        setLocationRelativeTo(null);
 
-        // ---------- HEADER (TITLE BAR) ----------
+        // Root panel similar to storming session window
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBorder(new EmptyBorder(16, 16, 16, 16));
+        root.setBackground(new Color(245, 245, 245));
+        setContentPane(root);
+
+        // ---------- HEADER ----------
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(false);
+        headerPanel.setBorder(new EmptyBorder(0, 8, 12, 8));
+
         JLabel headerLabel = new JLabel("Create User Story");
         headerLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
-        headerLabel.setHorizontalAlignment(SwingConstants.LEFT);
-
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(Color.WHITE);
-        headerPanel.setBorder(new EmptyBorder(20, 30, 10, 30));
         headerPanel.add(headerLabel, BorderLayout.WEST);
 
-        add(headerPanel, BorderLayout.NORTH);
+        root.add(headerPanel, BorderLayout.NORTH);
 
-        // ---------- MAIN FORM PANEL ----------
+        // ---------- MAIN CARD PANEL (white) ----------
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(Color.WHITE);
+        card.setBorder(new CompoundBorder(
+                new LineBorder(new Color(220, 220, 220)),
+                new EmptyBorder(20, 30, 20, 30)
+        ));
+
+        root.add(card, BorderLayout.CENTER);
+
+        // ---------- FORM PANEL (scrollable) ----------
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
-        formPanel.setBorder(new EmptyBorder(10, 40, 10, 40));
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 10, 6, 10);
+        gbc.insets = new Insets(8, 8, 4, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Inputs
         titleField = new JTextField();
 
-        descriptionArea = new JTextArea(4, 20);
+        descriptionArea = new JTextArea(6, 20);   // larger like storming session
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
 
-        // NEW: UAT text area
-        uatArea = new JTextArea(3, 20);
+        uatArea = new JTextArea(6, 20);           // larger UAT field
         uatArea.setLineWrap(true);
         uatArea.setWrapStyleWord(true);
 
         priorityCombo = new JComboBox<>(new String[]{"High", "Medium", "Low"});
-        dependenciesField = new JTextField();
-        tagsField = new JTextField();
 
-        sessionCombo = new JComboBox<>();
-        loadStormingSessions();   // from DB
+        // Multi-select dependencies (existing user stories)
+        dependenciesList = new JList<>();
+        dependenciesList.setVisibleRowCount(4);
+        dependenciesList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+
+        // Multi-select sessions
+        sessionList = new JList<>();
+        sessionList.setVisibleRowCount(4);
+        sessionList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+
+        tagsField = new JTextField();
 
         effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
 
-        // Apply modern-ish rounded borders
-        styleTextComponent(titleField);
-        styleTextComponent(dependenciesField);
-        styleTextComponent(tagsField);
+        // Style inputs
+        styleTextField(titleField);
+        styleTextField(tagsField);
         styleComboBox(priorityCombo);
-        styleComboBox(sessionCombo);
         styleComboBox(effortLevelCombo);
         styleComboBox(businessValueCombo);
 
@@ -85,41 +105,88 @@ public class CreateUserStoryUI extends JFrame {
         descScroll.setBorder(createRoundedBorder());
         descScroll.getViewport().setBackground(Color.WHITE);
 
-        // NEW: UAT scrollpane styled the same
         JScrollPane uatScroll = new JScrollPane(uatArea);
         uatScroll.setBorder(createRoundedBorder());
         uatScroll.getViewport().setBackground(Color.WHITE);
 
+        JScrollPane depScroll = new JScrollPane(dependenciesList);
+        depScroll.setBorder(createRoundedBorder());
+        depScroll.getViewport().setBackground(Color.WHITE);
+
+        JScrollPane sessionScroll = new JScrollPane(sessionList);
+        sessionScroll.setBorder(createRoundedBorder());
+        sessionScroll.getViewport().setBackground(Color.WHITE);
+
         int row = 0;
 
         addFormRow("Title *", titleField, formPanel, gbc, row++);
+
+        // Give more vertical weight to big text areas
+        gbc.weighty = 0.3;
+        gbc.fill = GridBagConstraints.BOTH;
         addFormRow("Description *", descScroll, formPanel, gbc, row++);
-        addFormRow("User Acceptance Test", uatScroll, formPanel, gbc, row++);  // NEW ROW
+        addFormRow("User Acceptance Test", uatScroll, formPanel, gbc, row++);
+
+        gbc.weighty = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
         addFormRow("Priority", priorityCombo, formPanel, gbc, row++);
-        addFormRow("Dependencies", dependenciesField, formPanel, gbc, row++);
+
+        // Dependencies list
+        addFormRow("Dependencies (User Stories)", depScroll, formPanel, gbc, row++);
+
+        // Hint under Dependencies
+        gbc.gridy = row++;
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        JLabel depHint = new JLabel("Hold Ctrl (Windows/Linux) or ⌘ Command (Mac) to select multiple");
+        depHint.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        depHint.setForeground(new Color(120, 120, 120));
+        formPanel.add(depHint, gbc);
+
         addFormRow("Tags", tagsField, formPanel, gbc, row++);
-        addFormRow("Link to Session", sessionCombo, formPanel, gbc, row++);
+
+        // Sessions list
+        addFormRow("Link to Session", sessionScroll, formPanel, gbc, row++);
+
+        // Hint under Sessions
+        gbc.gridy = row++;
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        JLabel sessHint = new JLabel("Hold Ctrl (Windows/Linux) or ⌘ Command (Mac) to select multiple");
+        sessHint.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        sessHint.setForeground(new Color(120, 120, 120));
+        formPanel.add(sessHint, gbc);
+
         addFormRow("Effort Level", effortLevelCombo, formPanel, gbc, row++);
         addFormRow("Business Value", businessValueCombo, formPanel, gbc, row++);
 
-        add(formPanel, BorderLayout.CENTER);
+        // Wrap form in scroll pane (important for smaller screens)
+        JScrollPane formScroll = new JScrollPane(formPanel);
+        formScroll.setBorder(null);
+        formScroll.getVerticalScrollBar().setUnitIncrement(16);
+        card.add(formScroll, BorderLayout.CENTER);
 
         // ---------- BUTTON BAR ----------
         createButton = new JButton("Create");
         cancelButton = new JButton("Cancel");
 
-        stylePrimaryButton(createButton);
+        stylePrimaryButton(createButton);    // now white
         styleSecondaryButton(cancelButton);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.setBackground(Color.WHITE);
-        buttonPanel.setBorder(new EmptyBorder(10, 40, 20, 40));
+        buttonPanel.setOpaque(false);
+        buttonPanel.setBorder(new EmptyBorder(12, 0, 0, 0));
         buttonPanel.add(cancelButton);
         buttonPanel.add(createButton);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        card.add(buttonPanel, BorderLayout.SOUTH);
 
-        // Actions
+        // ---------- DATA LOAD ----------
+        loadDependenciesFromExistingStories();
+        loadStormingSessions();
+
+        // ---------- ACTIONS ----------
         createButton.addActionListener(e -> saveUserStory());
         cancelButton.addActionListener(e -> dispose());
     }
@@ -133,7 +200,7 @@ public class CreateUserStoryUI extends JFrame {
         );
     }
 
-    private void styleTextComponent(JTextField field) {
+    private void styleTextField(JTextField field) {
         field.setBackground(Color.WHITE);
         field.setBorder(createRoundedBorder());
     }
@@ -143,12 +210,13 @@ public class CreateUserStoryUI extends JFrame {
         combo.setBorder(createRoundedBorder());
     }
 
+    // PRIMARY button is now white, not blue
     private void stylePrimaryButton(JButton button) {
-        button.setBackground(new Color(33, 150, 243)); // blue
-        button.setForeground(Color.WHITE);
+        button.setBackground(Color.WHITE);
+        button.setForeground(Color.BLACK);
         button.setFont(new Font("SansSerif", Font.BOLD, 14));
         button.setFocusPainted(false);
-        button.setBorder(new EmptyBorder(8, 18, 8, 18));
+        button.setBorder(createRoundedBorder());
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setOpaque(true);
     }
@@ -183,11 +251,25 @@ public class CreateUserStoryUI extends JFrame {
 
     // ---------- DATA HELPERS ----------
 
-    private void loadStormingSessions() {
-        sessionCombo.addItem("<None>");
-        for (String title : DBHelper.getStormingSessionTitles()) {
-            sessionCombo.addItem(title);
+    // Dependencies: existing user stories (multi-select)
+    private void loadDependenciesFromExistingStories() {
+        DefaultListModel<String> model = new DefaultListModel<>();
+        List<UserStoryModel> stories = UserStoryDataAccess.listAll();
+        for (UserStoryModel s : stories) {
+            model.addElement(s.getTitle());
         }
+        dependenciesList.setModel(model);
+    }
+
+    // Link to Session: storming sessions (multi-select)
+    private void loadStormingSessions() {
+        DefaultListModel<String> model = new DefaultListModel<>();
+        model.addElement("<None>");
+
+        for (String title : DBHelper.getStormingSessionTitles()) {
+            model.addElement(title);
+        }
+        sessionList.setModel(model);
     }
 
     // ---------- SAVE LOGIC ----------
@@ -195,7 +277,7 @@ public class CreateUserStoryUI extends JFrame {
     private void saveUserStory() {
         String title = titleField.getText().trim();
         String desc = descriptionArea.getText().trim();
-        String uat = uatArea.getText().trim();  // NEW: read UAT (currently just for UI)
+        String uat = uatArea.getText().trim(); // currently not sent to DB (future story)
 
         if (title.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Title is required.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -207,19 +289,35 @@ public class CreateUserStoryUI extends JFrame {
         }
 
         String priority = (String) priorityCombo.getSelectedItem();
-        String dependencies = dependenciesField.getText().trim();
+
+        // Build dependencies string from selected values
+        List<String> selectedDeps = dependenciesList.getSelectedValuesList();
+        String dependencies = String.join(",", selectedDeps);
+
         String tags = tagsField.getText().trim();
-        String session = (String) sessionCombo.getSelectedItem();
-        int sp = (int) effortLevelCombo.getSelectedItem();
+
+        // Build session string from selected sessions (comma-separated)
+        List<String> selectedSessions = sessionList.getSelectedValuesList();
+        selectedSessions.removeIf(v -> "<None>".equals(v));
+        String session = String.join(",", selectedSessions);
+
+        int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
 
-        String status = "Draft";  // default
+        String status = "Draft";  // default status
 
-        // TODO (future story): pass UAT to DB layer once schema / DBHelper supports it.
+        // TODO: pass UAT to DB when schema + DBHelper are updated to support it.
 
         boolean success = DBHelper.createUserStory(
-                title, desc, priority, dependencies,
-                tags, session, sp, bv, status
+                title,
+                desc,
+                priority,
+                dependencies,
+                tags,
+                session,
+                effort,
+                bv,
+                status
         );
 
         if (success) {
