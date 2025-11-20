@@ -50,7 +50,16 @@ public class DBInitializer {
                     "Dependencies TEXT," +
                     "Tags TEXT," +
                     "Status TEXT);";
-
+    //comments table creation SQL
+    private static final String  CREATE_US_COMMENTS_TABLE=
+    		"CREATE TABLE IF NOT EXISTS UsComments ( ID INTEGER PRIMARY KEY AUTOINCREMENT, "
+    				+ "UserStoryID INTEGER NOT NULL, "
+    				+ "UserID INTEGER NOT NULL,"
+    				+ "Comment TEXT NOT NULL,"
+    				+ "CreationDate DATETIME NOT NULL, "
+    				+ "LastUpdatedDate Datetime,"
+    				+ "FOREIGN KEY(UserStoryID) REFERENCES UserStories(ID), "
+    				+ "FOREIGN KEY(UserID) REFERENCES Users(ID));";
 
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
@@ -80,6 +89,9 @@ public class DBInitializer {
             //Execute User Story table SQL
             stmt.execute(CREATE_USER_STORY_TABLE);
             System.out.println("User Story table initialized successfully!");
+
+            stmt.execute(CREATE_US_COMMENTS_TABLE);
+            System.out.println("User Story Comments table initialized successfully!");
 
             //Print all default users
             System.out.println("\n--- Printing all users ---");
