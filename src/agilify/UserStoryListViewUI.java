@@ -23,7 +23,13 @@ public class UserStoryListViewUI extends JPanel {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
-
+        JButton createBtn = new JButton("Create User Story");
+        createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
+        createBtn.addActionListener(e -> {
+        	// Open the create form
+        	new CreateUserStoryUI().setVisible(true);
+        });
+        header.add(createBtn, BorderLayout.EAST);
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
