@@ -27,18 +27,18 @@ public class CreateUserStoryUI extends JFrame {
         setTitle("Agilify - Create User Story");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // Bigger default size + minimum size
+        
         setSize(900, 600);
         setMinimumSize(new Dimension(820, 520));
         setLocationRelativeTo(null);
 
-        // Root panel similar to storming session window
+        
         JPanel root = new JPanel(new BorderLayout());
         root.setBorder(new EmptyBorder(16, 16, 16, 16));
         root.setBackground(new Color(245, 245, 245));
         setContentPane(root);
 
-        // ---------- HEADER ----------
+        //  HEADER 
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
         headerPanel.setBorder(new EmptyBorder(0, 8, 12, 8));
@@ -49,7 +49,7 @@ public class CreateUserStoryUI extends JFrame {
 
         root.add(headerPanel, BorderLayout.NORTH);
 
-        // ---------- MAIN CARD PANEL (white) ----------
+        // MAIN CARD PANEL (white)
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
         card.setBorder(new CompoundBorder(
@@ -59,7 +59,7 @@ public class CreateUserStoryUI extends JFrame {
 
         root.add(card, BorderLayout.CENTER);
 
-        // ---------- FORM PANEL (scrollable) ----------
+        // FORM PANEL (scrollable)
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -69,11 +69,11 @@ public class CreateUserStoryUI extends JFrame {
 
         titleField = new JTextField();
 
-        descriptionArea = new JTextArea(6, 20);   // larger like storming session
+        descriptionArea = new JTextArea(6, 20);   
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
 
-        uatArea = new JTextArea(6, 20);           // larger UAT field
+        uatArea = new JTextArea(6, 20);           
         uatArea.setLineWrap(true);
         uatArea.setWrapStyleWord(true);
 
@@ -167,11 +167,11 @@ public class CreateUserStoryUI extends JFrame {
         formScroll.getVerticalScrollBar().setUnitIncrement(16);
         card.add(formScroll, BorderLayout.CENTER);
 
-        // ---------- BUTTON BAR ----------
+        //  BUTTON BAR 
         createButton = new JButton("Create");
         cancelButton = new JButton("Cancel");
 
-        stylePrimaryButton(createButton);    // now white
+        stylePrimaryButton(createButton);    
         styleSecondaryButton(cancelButton);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -182,16 +182,16 @@ public class CreateUserStoryUI extends JFrame {
 
         card.add(buttonPanel, BorderLayout.SOUTH);
 
-        // ---------- DATA LOAD ----------
+        
         loadDependenciesFromExistingStories();
         loadStormingSessions();
 
-        // ---------- ACTIONS ----------
+        //  ACTIONS 
         createButton.addActionListener(e -> saveUserStory());
         cancelButton.addActionListener(e -> dispose());
     }
 
-    // ---------- STYLING HELPERS ----------
+    
 
     private Border createRoundedBorder() {
         return new CompoundBorder(
@@ -210,7 +210,7 @@ public class CreateUserStoryUI extends JFrame {
         combo.setBorder(createRoundedBorder());
     }
 
-    // PRIMARY button is now white, not blue
+    
     private void stylePrimaryButton(JButton button) {
         button.setBackground(Color.WHITE);
         button.setForeground(Color.BLACK);
@@ -249,7 +249,7 @@ public class CreateUserStoryUI extends JFrame {
         panel.add(field, gbc);
     }
 
-    // ---------- DATA HELPERS ----------
+    
 
     // Dependencies: existing user stories (multi-select)
     private void loadDependenciesFromExistingStories() {
@@ -272,7 +272,7 @@ public class CreateUserStoryUI extends JFrame {
         sessionList.setModel(model);
     }
 
-    // ---------- SAVE LOGIC ----------
+    //  SAVE LOGIC 
 
     private void saveUserStory() {
         String title = titleField.getText().trim();
