@@ -1,12 +1,13 @@
 package agilify;
+
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.sql.Connection;
-import java.sql.Statement;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
 
-// User Story List View Java Class
+// User Story List View 
 public class UserStoryListViewUI extends JPanel {
     private JTable table;
     private DefaultTableModel model;
@@ -15,6 +16,7 @@ public class UserStoryListViewUI extends JPanel {
         setLayout(new BorderLayout(0, 15));
         setBackground(Color.decode("#F5F5F5"));
 
+        
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
@@ -22,6 +24,8 @@ public class UserStoryListViewUI extends JPanel {
         JLabel heading = new JLabel("User Stories");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
+
+
         add(header, BorderLayout.NORTH);
         JButton createBtn = new JButton("Create User Story");
         createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
@@ -33,11 +37,12 @@ public class UserStoryListViewUI extends JPanel {
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status"
+                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "Edit"
                 }, 0) {
             @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
+            public boolean isCellEditable(int row, int col) {
+                // Only Edit column is editable 
+                return col == 10;
             }
         };
 
@@ -54,20 +59,27 @@ public class UserStoryListViewUI extends JPanel {
 
         TableColumnModel colModel = table.getColumnModel();
 
+        
         TableColumn idCol = colModel.getColumn(0);
         idCol.setMinWidth(0);
         idCol.setMaxWidth(0);
         idCol.setPreferredWidth(0);
 
-        colModel.getColumn(1).setPreferredWidth(250);
-        colModel.getColumn(2).setPreferredWidth(300);
-        colModel.getColumn(3).setPreferredWidth(300);
-        colModel.getColumn(4).setPreferredWidth(80);
-        colModel.getColumn(5).setPreferredWidth(100);
-        colModel.getColumn(6).setPreferredWidth(80);
-        colModel.getColumn(7).setPreferredWidth(150);
-        colModel.getColumn(8).setPreferredWidth(150);
-        colModel.getColumn(9).setPreferredWidth(100);
+        colModel.getColumn(1).setPreferredWidth(250);  // Title
+        colModel.getColumn(2).setPreferredWidth(300);  // Description
+        colModel.getColumn(3).setPreferredWidth(300);  // UAT
+        colModel.getColumn(4).setPreferredWidth(80);   // Priority
+        colModel.getColumn(5).setPreferredWidth(100);  // BV
+        colModel.getColumn(6).setPreferredWidth(80);   // Effort
+        colModel.getColumn(7).setPreferredWidth(150);  // Dependencies
+        colModel.getColumn(8).setPreferredWidth(150);  // Tags
+        colModel.getColumn(9).setPreferredWidth(100);  // Status
+
+        // Edit column
+        TableColumn editCol = colModel.getColumn(10);
+        editCol.setPreferredWidth(80);
+        editCol.setCellRenderer(new EditButtonRenderer());
+        editCol.setCellEditor(new EditButtonEditor(table));
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -90,6 +102,8 @@ public class UserStoryListViewUI extends JPanel {
     }
 
     private void load() {
+        // Clear existing rows if reloaded
+        model.setRowCount(0);
 
         List<UserStoryModel> stories = DBHelper.getUserStories();
 
@@ -104,42 +118,88 @@ public class UserStoryListViewUI extends JPanel {
                     story.getEffortLevel(),
                     story.getDependencies(),
                     story.getTags(),
-                    story.getStatus()
+                    story.getStatus(),
+                    "Edit" // the value for the button column (not actually used)
             });
         }
     }
 
+    // Button Renderer for Edit column 
+    private static class EditButtonRenderer extends JButton implements TableCellRenderer {
 
-// Insert Test Data into table SQL
-    private static void insertTestData() {
-        String sql1 = "INSERT OR IGNORE INTO UserStories (Title, Description, UserAcceptanceTest, Priority, BusinessValue, EffortLevel, Dependencies, Tags, Status) VALUES " +
-                 "('UC1', 'User Story 1', 'Testing User Story 1', 'High', 5, 5, 'None', 'user', 'Draft')," +
-                 "('UC2', 'User Story 2', 'Testing User Story 2', 'Low', 3, 5, 'None', 'user', 'In Progress')";
+        public EditButtonRenderer() {
+            setText("Edit");
+            setFocusPainted(false);
+        }
 
-
-        try (Connection conn = DBInitializer.connectToDb();
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql1);
-            System.out.println("Test user stories inserted");
-        } catch (Exception e) {
-            e.printStackTrace();
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSelected, boolean hasFocus,
+                                                       int row, int column) {
+            setText("Edit");
+            if (isSelected) {
+                setForeground(table.getSelectionForeground());
+                setBackground(table.getSelectionBackground());
+            } else {
+                setForeground(table.getForeground());
+                setBackground(UIManager.getColor("Button.background"));
+            }
+            return this;
         }
     }
 
+    // Button Editor for Edit column 
+    private static class EditButtonEditor extends AbstractCellEditor implements TableCellEditor, ActionListener {
+
+        private final JButton button;
+        private final JTable table;
+        private int currentRow = -1;
+
+        public EditButtonEditor(JTable table) {
+            this.table = table;
+            this.button = new JButton("Edit");
+            button.setFocusPainted(false);
+            button.addActionListener(this);
+        }
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value,
+                                                     boolean isSelected, int row, int column) {
+            currentRow = row;
+            button.setText("Edit");
+            return button;
+        }
+
+        @Override
+        public Object getCellEditorValue() {
+            return "Edit";
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if (currentRow >= 0) {
+                int modelRow = table.convertRowIndexToModel(currentRow);
+                int storyId = (int) table.getModel().getValueAt(modelRow, 0); // hidden ID column
+
+                // Open Edit screen
+                new EditUserStoryUI(storyId).setVisible(true);
+            }
+            fireEditingStopped();
+        }
+    }
+
+    
     public static void main(String[] args) {
-        insertTestData();
+        
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("User Story Viewer");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-
             UserStoryListViewUI userStoryPanel = new UserStoryListViewUI();
-
             frame.getContentPane().add(userStoryPanel);
 
             frame.setSize(1200, 600);
             frame.setLocationRelativeTo(null);
-
             frame.setVisible(true);
         });
     }
