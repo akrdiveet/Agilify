@@ -40,7 +40,6 @@ public class EditUserStoryUI extends JFrame {
         root.setBackground(new Color(245, 245, 245));
         setContentPane(root);
 
-        // ---------- HEADER ----------
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
         headerPanel.setBorder(new EmptyBorder(0, 8, 12, 8));
@@ -51,7 +50,6 @@ public class EditUserStoryUI extends JFrame {
 
         root.add(headerPanel, BorderLayout.NORTH);
 
-        // ---------- CARD ----------
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
         card.setBorder(new CompoundBorder(
@@ -60,7 +58,6 @@ public class EditUserStoryUI extends JFrame {
         ));
         root.add(card, BorderLayout.CENTER);
 
-        // ---------- FORM PANEL ----------
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -171,7 +168,7 @@ public class EditUserStoryUI extends JFrame {
         cancelButton.addActionListener(e -> dispose());
     }
 
-    // ---------- LOAD LIST DATA ----------
+    // LOAD LIST DATA
 
     private void loadDependenciesFromExistingStories() {
         DefaultListModel<String> model = new DefaultListModel<>();
@@ -190,7 +187,7 @@ public class EditUserStoryUI extends JFrame {
         sessionList.setModel(model);
     }
 
-    // ---------- LOAD STORY ----------
+    //LOAD STORY
 
     private void loadStory() {
         UserStoryModel s = UserStoryDataAccess.findById(storyId);
@@ -205,7 +202,7 @@ public class EditUserStoryUI extends JFrame {
         statusCombo.setSelectedItem(s.getStatus());
 
         preselectList(dependenciesList, s.getDependencies());
-        preselectList(sessionList, "");  // sessions not saved yet (until Story #76)
+        preselectList(sessionList, "");  // sessions not saved yet 
     }
 
     private void preselectList(JList<String> list, String csv) {
@@ -227,7 +224,7 @@ public class EditUserStoryUI extends JFrame {
         list.setSelectedIndices(arr);
     }
 
-    // ---------- SAVE STORY ----------
+    // SAVE STORY 
 
     private void saveStory() {
         String title = titleField.getText().trim();
@@ -273,8 +270,6 @@ public class EditUserStoryUI extends JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-
-    // ---------- STYLE HELPERS ----------
 
     private Border createRoundedBorder() {
         return new CompoundBorder(new LineBorder(new Color(200, 200, 200), 1, true),
