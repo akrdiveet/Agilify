@@ -50,6 +50,9 @@ public class DBInitializer {
                     "Dependencies TEXT," +
                     "Tags TEXT," +
                     "Status TEXT);";
+    
+    private static final String ADD_LINKED_SESSIONS_COLUMN =
+    		"ALTER TABLE UserStories ADD COLUMN LinkedSessions TEXT;";
 
 
     public static Connection connectToDb() throws Exception {
@@ -81,6 +84,20 @@ public class DBInitializer {
             stmt.execute(CREATE_USER_STORY_TABLE);
             System.out.println("User Story table initialized successfully!");
 
+            boolean linkedSessionsExists = false;
+            try( ResultSet rs = stmt.executeQuery("PRAGMA table_info(UserStories)")){
+            	while (rs.next()) {
+                	if ("LinkedSessions".equalsIgnoreCase((rs.getString("name")))) {
+                		linkedSessionsExists = true;
+                		break;
+                	}
+                }
+            }
+            
+            if (!linkedSessionsExists)
+            {
+            	stmt.execute(ADD_LINKED_SESSIONS_COLUMN);
+            }
             //Print all default users
             System.out.println("\n--- Printing all users ---");
             try (ResultSet rs = stmt.executeQuery(VIEW_DEFAULT_USERS)) {
