@@ -53,6 +53,7 @@ public class DBHelper {
     public static boolean createUserStory(
             String title,
             String description,
+            String userAcceptanceTest,
             String priority,
             String dependencies,
             String tags,
@@ -72,7 +73,7 @@ public class DBHelper {
 
             ps.setString(1, title);
             ps.setString(2, description);
-            ps.setString(3, "");                // UAT (not captured yet from UI)
+            ps.setString(3, userAcceptanceTest);               
             ps.setString(4, priority);
             ps.setInt(5, businessValue);
             ps.setInt(6, effortLevel);          

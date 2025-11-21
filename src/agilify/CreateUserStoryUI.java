@@ -311,6 +311,7 @@ public class CreateUserStoryUI extends JFrame {
         boolean success = DBHelper.createUserStory(
                 title,
                 desc,
+                uat,
                 priority,
                 dependencies,
                 tags,
