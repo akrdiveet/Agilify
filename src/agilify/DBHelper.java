@@ -177,6 +177,36 @@ public class DBHelper {
         }
         return stories;
     }
+    
+    public static UserStoryModel getUserStoryById(int id) {
+        String sql = "SELECT * FROM UserStories where ID = ?";
+
+        try (Connection conn = DBInitializer.connectToDb();
+        		PreparedStatement stmt = conn.prepareStatement(sql)){
+            	 
+             
+            	 stmt.setInt(1, id);
+            	 try (ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                return new UserStoryModel(
+                        rs.getInt("ID"),
+                        rs.getString("Title"),
+                        rs.getString("Description"),
+                        rs.getString("UserAcceptanceTest"),
+                        rs.getString("Priority"),
+                        rs.getInt("BusinessValue"),
+                        rs.getInt("EffortLevel"),
+                        rs.getString("Dependencies"),
+                        rs.getString("Tags"),
+                        rs.getString("Status")
+                );
+                		}
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+		return null;
+    }
 }
 
 

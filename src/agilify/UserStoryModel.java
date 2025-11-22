@@ -63,6 +63,24 @@ public class UserStoryModel {
     public String getDependencies() {
         return dependencies;
     }
+    
+    public String getDependenciesTitle() {
+    	if (dependencies == null || dependencies.trim().length() ==0) {
+    		return "";
+    	}
+    	
+    	String[] ids = dependencies.split(",");
+    	String titles= "";
+    	for (String id : ids) {
+    		UserStoryModel us = DBHelper.getUserStoryById(Integer.parseInt(id));
+    		if (titles.length()>0) {
+    			titles = titles.concat(", ");
+    		}
+    		titles =titles.concat(us.getTitle() );
+    	}
+    	
+        return titles;
+    }
 
     public String getTags() {
         return tags;

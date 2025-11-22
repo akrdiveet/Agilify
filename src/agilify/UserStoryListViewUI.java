@@ -96,32 +96,14 @@ public class UserStoryListViewUI extends JPanel {
                     story.getPriority(),
                     story.getBusinessValue(),
                     story.getEffortLevel(),
-                    story.getDependencies(),
+                    story.getDependenciesTitle(),
                     story.getTags(),
                     story.getStatus()
             });
         }
     }
 
-
-// Insert Test Data into table SQL
-    private static void insertTestData() {
-        String sql1 = "INSERT OR IGNORE INTO UserStories (Title, Description, UserAcceptanceTest, Priority, BusinessValue, EffortLevel, Dependencies, Tags, Status) VALUES " +
-                 "('UC1', 'User Story 1', 'Testing User Story 1', 'High', 5, 5, 'None', 'user', 'Draft')," +
-                 "('UC2', 'User Story 2', 'Testing User Story 2', 'Low', 3, 5, 'None', 'user', 'In Progress')";
-
-
-        try (Connection conn = DBInitializer.connectToDb();
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql1);
-            System.out.println("Test user stories inserted");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
     public static void main(String[] args) {
-        insertTestData();
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("User Story Viewer");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
