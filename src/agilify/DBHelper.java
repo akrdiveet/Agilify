@@ -60,7 +60,7 @@ public class DBHelper {
             String priority,
             String dependencies,
             String tags,
-            String session,      // currently unused in DB insert
+            String linkedSession,      // currently unused in DB insert
             int effortLevel,
             int businessValue,
             String status
@@ -68,8 +68,8 @@ public class DBHelper {
         // Insert into UserStories table used by the list/edit screens
         String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
-                     "BusinessValue, EffortLevel, Dependencies, Tags, Status) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -83,6 +83,7 @@ public class DBHelper {
             ps.setString(7, dependencies);
             ps.setString(8, tags);
             ps.setString(9, status);
+            ps.setString(10, linkedSession);
 
             int rows = ps.executeUpdate();
             return rows > 0;
@@ -169,7 +170,8 @@ public class DBHelper {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 ));
             }
         } catch (Exception e) {

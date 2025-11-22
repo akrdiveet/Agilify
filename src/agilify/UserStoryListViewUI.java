@@ -33,7 +33,7 @@ public class UserStoryListViewUI extends JPanel {
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status"
+                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions"
                 }, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -59,15 +59,16 @@ public class UserStoryListViewUI extends JPanel {
         idCol.setMaxWidth(0);
         idCol.setPreferredWidth(0);
 
-        colModel.getColumn(1).setPreferredWidth(250);
-        colModel.getColumn(2).setPreferredWidth(300);
-        colModel.getColumn(3).setPreferredWidth(300);
+        colModel.getColumn(1).setPreferredWidth(200);
+        colModel.getColumn(2).setPreferredWidth(250);
+        colModel.getColumn(3).setPreferredWidth(250);
         colModel.getColumn(4).setPreferredWidth(80);
         colModel.getColumn(5).setPreferredWidth(100);
         colModel.getColumn(6).setPreferredWidth(80);
-        colModel.getColumn(7).setPreferredWidth(150);
-        colModel.getColumn(8).setPreferredWidth(150);
+        colModel.getColumn(7).setPreferredWidth(120);
+        colModel.getColumn(8).setPreferredWidth(120);
         colModel.getColumn(9).setPreferredWidth(100);
+        colModel.getColumn(10).setPreferredWidth(120);
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -104,7 +105,8 @@ public class UserStoryListViewUI extends JPanel {
                     story.getEffortLevel(),
                     story.getDependencies(),
                     story.getTags(),
-                    story.getStatus()
+                    story.getStatus(),
+                    story.getLinkedSessions()
             });
         }
     }
@@ -112,9 +114,9 @@ public class UserStoryListViewUI extends JPanel {
 
 // Insert Test Data into table SQL
     private static void insertTestData() {
-        String sql1 = "INSERT OR IGNORE INTO UserStories (Title, Description, UserAcceptanceTest, Priority, BusinessValue, EffortLevel, Dependencies, Tags, Status) VALUES " +
-                 "('UC1', 'User Story 1', 'Testing User Story 1', 'High', 5, 5, 'None', 'user', 'Draft')," +
-                 "('UC2', 'User Story 2', 'Testing User Story 2', 'Low', 3, 5, 'None', 'user', 'In Progress')";
+        String sql1 = "INSERT OR IGNORE INTO UserStories (Title, Description, UserAcceptanceTest, Priority, BusinessValue, EffortLevel, Dependencies, Tags, Status,LinkedSessions) VALUES " +
+                 "('UC1', 'User Story 1', 'Testing User Story 1', 'High', 5, 5, 'None', 'user', 'Draft', 'Test')," +
+                 "('UC2', 'User Story 2', 'Testing User Story 2', 'Low', 3, 5, 'None', 'user', 'In Progress', 'Test')";
 
 
         try (Connection conn = DBInitializer.connectToDb();
