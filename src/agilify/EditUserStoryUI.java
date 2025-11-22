@@ -28,9 +28,13 @@ public class EditUserStoryUI extends JFrame {
 
     private JButton saveButton;
     private JButton cancelButton;
+    private final Runnable onSaveCallback;
 
-    public EditUserStoryUI(int storyId) {
+
+    public EditUserStoryUI(int storyId, Runnable onSaveCallback) {
         this.storyId = storyId;
+        this.onSaveCallback = onSaveCallback;
+        
 
         setTitle("Agilify - Edit User Story");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -274,6 +278,9 @@ public class EditUserStoryUI extends JFrame {
         boolean ok = UserStoryDataAccess.update(updated);
         if (ok) {
             JOptionPane.showMessageDialog(this, "User story updated successfully.");
+            if (onSaveCallback != null) {
+            	onSaveCallback.run();
+            	}
             dispose();
         } else {
             JOptionPane.showMessageDialog(this,

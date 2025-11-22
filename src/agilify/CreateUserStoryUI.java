@@ -11,6 +11,8 @@ public class CreateUserStoryUI extends JFrame {
     private JTextField titleField;
     private JTextArea descriptionArea;
     private JTextArea uatArea;
+    private final Runnable onCreateCallback;
+
     private JComboBox<String> priorityCombo;
 
     // Multi-select lists
@@ -25,7 +27,9 @@ public class CreateUserStoryUI extends JFrame {
     private JButton cancelButton;
     
 
-    public CreateUserStoryUI() {
+    public CreateUserStoryUI(Runnable onCreateCallback) {
+    	this.onCreateCallback = onCreateCallback;
+    	
         setTitle("Agilify - Create User Story");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
@@ -338,13 +342,12 @@ public class CreateUserStoryUI extends JFrame {
 
         if (success) {
             JOptionPane.showMessageDialog(this, "User Story created successfully!");
+            if (onCreateCallback != null) {
+            	onCreateCallback.run();
+            	}
             dispose();
         } else {
             JOptionPane.showMessageDialog(this, "Error creating user story.", "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new CreateUserStoryUI().setVisible(true));
     }
 }

@@ -31,7 +31,7 @@ public class UserStoryListViewUI extends JPanel {
         createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
         createBtn.addActionListener(e -> {
         	// Open the create form
-        	new CreateUserStoryUI().setVisible(true);
+        	new CreateUserStoryUI(this::refreshTable).setVisible(true);
         });
         header.add(createBtn, BorderLayout.EAST);
         model = new DefaultTableModel(
@@ -79,7 +79,7 @@ public class UserStoryListViewUI extends JPanel {
         TableColumn editCol = colModel.getColumn(10);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
-        editCol.setCellEditor(new EditButtonEditor(table));
+        editCol.setCellEditor(new EditButtonEditor(table, this));
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -123,6 +123,10 @@ public class UserStoryListViewUI extends JPanel {
             });
         }
     }
+    
+    public void refreshTable() {
+        load();
+    }
 
     // Button Renderer for Edit column 
     private static class EditButtonRenderer extends JButton implements TableCellRenderer {
@@ -153,10 +157,12 @@ public class UserStoryListViewUI extends JPanel {
 
         private final JButton button;
         private final JTable table;
+        private final UserStoryListViewUI parent;
         private int currentRow = -1;
 
-        public EditButtonEditor(JTable table) {
+        public EditButtonEditor(JTable table, UserStoryListViewUI parent) {
             this.table = table;
+            this.parent = parent;
             this.button = new JButton("Edit");
             button.setFocusPainted(false);
             button.addActionListener(this);
@@ -182,7 +188,7 @@ public class UserStoryListViewUI extends JPanel {
                 int storyId = (int) table.getModel().getValueAt(modelRow, 0); // hidden ID column
 
                 // Open Edit screen
-                new EditUserStoryUI(storyId).setVisible(true);
+                new EditUserStoryUI(storyId, parent::refreshTable).setVisible(true);
             }
             fireEditingStopped();
         }
