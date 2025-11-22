@@ -311,7 +311,7 @@ public class CreateUserStoryUI extends JFrame {
                 .map(item -> item.id)
                 .toList();
 
-        String session = selectedIds.stream()
+        String linkedSessions = selectedIds.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(","));
         
@@ -330,7 +330,7 @@ public class CreateUserStoryUI extends JFrame {
                 priority,
                 dependencies,
                 tags,
-                session,
+                linkedSessions,
                 effort,
                 bv,
                 status

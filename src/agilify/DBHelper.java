@@ -60,7 +60,7 @@ public class DBHelper {
             String priority,
             String dependencies,
             String tags,
-            String linkedSession,
+            String linkedSessions,
             int effortLevel,
             int businessValue,
             String status
@@ -83,7 +83,7 @@ public class DBHelper {
             ps.setString(7, dependencies);
             ps.setString(8, tags);
             ps.setString(9, status);
-            ps.setString(10, linkedSession);
+            ps.setString(10, linkedSessions);
 
             int rows = ps.executeUpdate();
             return rows > 0;
