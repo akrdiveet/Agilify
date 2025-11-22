@@ -4,7 +4,10 @@ import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
+
 
 public class EditUserStoryUI extends JFrame {
 
@@ -15,8 +18,8 @@ public class EditUserStoryUI extends JFrame {
     private JTextArea uatArea;
     private JComboBox<String> priorityCombo;
 
-    private JList<String> dependenciesList;   // MULTI-SELECT
-    private JList<String> sessionList;        // MULTI-SELECT
+    private JList<StoryListItem> dependenciesList;  // MULTI-SELECT
+    private JList<StoryListItem> sessionList;        // MULTI-SELECT
 
     private JTextField tagsField;
     private JComboBox<Integer> effortLevelCombo;
@@ -171,20 +174,19 @@ public class EditUserStoryUI extends JFrame {
     // LOAD LIST DATA
 
     private void loadDependenciesFromExistingStories() {
-        DefaultListModel<String> model = new DefaultListModel<>();
-        for (UserStoryModel s : UserStoryDataAccess.listAll()) {
-            model.addElement(s.getTitle());
-        }
-        dependenciesList.setModel(model);
+    	DefaultListModel<StoryListItem> model = new DefaultListModel<>();
+    	for (UserStoryModel s : UserStoryDataAccess.listAll()) {
+    	    model.addElement(new StoryListItem(s.getId(), s.getTitle()));
+    	}
+    	dependenciesList.setModel(model);
     }
 
     private void loadSessions() {
-        DefaultListModel<String> model = new DefaultListModel<>();
-        model.addElement("<None>");
-        for (String title : DBHelper.getStormingSessionTitles()) {
-            model.addElement(title);
-        }
-        sessionList.setModel(model);
+    	DefaultListModel<StoryListItem> model = new DefaultListModel<>();
+    	for (StormingSessionModel s : DBHelper.getStormingSessions()) {
+    	    model.addElement(new StoryListItem(s.getId(), s.getTitle()));
+    	}
+    	sessionList.setModel(model);
     }
 
     //LOAD STORY
@@ -202,26 +204,32 @@ public class EditUserStoryUI extends JFrame {
         statusCombo.setSelectedItem(s.getStatus());
 
         preselectList(dependenciesList, s.getDependencies());
-        preselectList(sessionList, "");  // sessions not saved yet 
+        preselectList(sessionList, "");  // sessions not saved yet
     }
 
-    private void preselectList(JList<String> list, String csv) {
+    private void preselectList(JList<StoryListItem> list, String csv) {
         if (csv == null || csv.isBlank()) return;
 
         String[] tokens = csv.split(",");
-        ListModel<String> model = list.getModel();
+        ListModel<StoryListItem> model = list.getModel();
+
+        List<Integer> ids = new ArrayList<>();
+        for (String t : tokens) {
+            try {
+                ids.add(Integer.parseInt(t.trim()));
+            } catch (Exception ignored) {}
+        }
 
         List<Integer> indices = new ArrayList<>();
-        for (String token : tokens) {
-            String trimmed = token.trim();
-            for (int i = 0; i < model.getSize(); i++) {
-                if (trimmed.equalsIgnoreCase(model.getElementAt(i))) {
-                    indices.add(i);
-                }
+
+        for (int i = 0; i < model.getSize(); i++) {
+            StoryListItem item = model.getElementAt(i);
+            if (ids.contains(item.id)) {
+                indices.add(i);
             }
         }
-        int[] arr = indices.stream().mapToInt(i -> i).toArray();
-        list.setSelectedIndices(arr);
+
+        list.setSelectedIndices(indices.stream().mapToInt(i -> i).toArray());
     }
 
     // SAVE STORY 
@@ -236,8 +244,11 @@ public class EditUserStoryUI extends JFrame {
             return;
         }
 
-        List<String> deps = dependenciesList.getSelectedValuesList();
-        String dependencies = String.join(",", deps);
+        List<Integer> depIds = dependenciesList.getSelectedValuesList()
+                .stream().map(item -> item.id).toList();
+        String dependencies = depIds.stream().map(String::valueOf)
+                .collect(Collectors.joining(","));
+
 
         // sessions NOT saved yet
         String tags = tagsField.getText();
