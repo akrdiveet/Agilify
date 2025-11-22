@@ -54,6 +54,16 @@ public class DBInitializer {
     private static final String ADD_LINKED_SESSIONS_COLUMN =
     		"ALTER TABLE UserStories ADD COLUMN LinkedSessions TEXT;";
 
+    //comments table creation SQL
+    private static final String  CREATE_US_COMMENTS_TABLE=
+    		"CREATE TABLE IF NOT EXISTS UsComments ( ID INTEGER PRIMARY KEY AUTOINCREMENT, "
+    				+ "UserStoryID INTEGER NOT NULL, "
+    				+ "UserID INTEGER NOT NULL,"
+    				+ "Comment TEXT NOT NULL,"
+    				+ "CreationDate DATETIME NOT NULL, "
+    				+ "LastUpdatedDate Datetime,"
+    				+ "FOREIGN KEY(UserStoryID) REFERENCES UserStories(ID), "
+    				+ "FOREIGN KEY(UserID) REFERENCES Users(ID));";
 
     public static Connection connectToDb() throws Exception {
         return DriverManager.getConnection(DB_URL);
@@ -98,6 +108,9 @@ public class DBInitializer {
             {
             	stmt.execute(ADD_LINKED_SESSIONS_COLUMN);
             }
+            stmt.execute(CREATE_US_COMMENTS_TABLE);
+            System.out.println("User Story Comments table initialized successfully!");
+
             //Print all default users
             System.out.println("\n--- Printing all users ---");
             try (ResultSet rs = stmt.executeQuery(VIEW_DEFAULT_USERS)) {
