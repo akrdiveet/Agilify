@@ -105,7 +105,7 @@ public class UserStoryListViewUI extends JPanel {
         // Clear existing rows if reloaded
         model.setRowCount(0);
 
-        List<UserStoryModel> stories = DBHelper.getUserStories();
+        List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
 
         for (UserStoryModel story : stories) {
             model.addRow(new Object[]{

@@ -260,7 +260,7 @@ public class CreateUserStoryUI extends JFrame {
     // Dependencies: existing user stories (multi-select)
     private void loadDependenciesFromExistingStories() {
         DefaultListModel<StoryListItem> model = new DefaultListModel<>();
-        List<UserStoryModel> stories = DBHelper.getUserStories();
+        List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
         for (UserStoryModel s : stories) {
         	model.addElement(new StoryListItem(s.getId(), s.getTitle()));
         }
