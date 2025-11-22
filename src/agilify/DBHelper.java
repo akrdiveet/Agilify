@@ -60,7 +60,7 @@ public class DBHelper {
             String priority,
             String dependencies,
             String tags,
-            String linkedSession,      // currently unused in DB insert
+            String linkedSession,
             int effortLevel,
             int businessValue,
             String status
