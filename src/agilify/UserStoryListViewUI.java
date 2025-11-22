@@ -85,7 +85,7 @@ public class UserStoryListViewUI extends JPanel {
 
     private void load() {
 
-        List<UserStoryModel> stories = UserStoryDataAccess.listAll();
+        List<UserStoryModel> stories = DBHelper.getUserStories();
 
         for (UserStoryModel story : stories) {
             model.addRow(new Object[]{

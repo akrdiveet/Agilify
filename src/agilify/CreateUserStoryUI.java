@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class CreateUserStoryUI extends JFrame {
 
@@ -13,8 +14,8 @@ public class CreateUserStoryUI extends JFrame {
     private JComboBox<String> priorityCombo;
 
     // Multi-select lists
-    private JList<String> dependenciesList;
-    private JList<String> sessionList;
+    private JList<StoryListItem> dependenciesList;
+    private JList<StoryListItem> sessionList;
 
     private JTextField tagsField;
     private JComboBox<Integer> effortLevelCombo;
@@ -22,6 +23,7 @@ public class CreateUserStoryUI extends JFrame {
 
     private JButton createButton;
     private JButton cancelButton;
+    
 
     public CreateUserStoryUI() {
         setTitle("Agilify - Create User Story");
@@ -253,21 +255,21 @@ public class CreateUserStoryUI extends JFrame {
 
     // Dependencies: existing user stories (multi-select)
     private void loadDependenciesFromExistingStories() {
-        DefaultListModel<String> model = new DefaultListModel<>();
-        List<UserStoryModel> stories = UserStoryDataAccess.listAll();
+        DefaultListModel<StoryListItem> model = new DefaultListModel<>();
+        List<UserStoryModel> stories = DBHelper.getUserStories();
         for (UserStoryModel s : stories) {
-            model.addElement(s.getTitle());
+        	model.addElement(new StoryListItem(s.getId(), s.getTitle()));
         }
         dependenciesList.setModel(model);
     }
 
     // Link to Session: storming sessions (multi-select)
     private void loadStormingSessions() {
-        DefaultListModel<String> model = new DefaultListModel<>();
-        model.addElement("<None>");
+        DefaultListModel<StoryListItem> model = new DefaultListModel<>();
+        List<StormingSessionModel> sessions = DBHelper.getStormingSessions();
 
-        for (String title : DBHelper.getStormingSessionTitles()) {
-            model.addElement(title);
+        for (StormingSessionModel s : sessions) {
+            model.addElement(new StoryListItem(s.getId(), s.getTitle()));
         }
         sessionList.setModel(model);
     }
@@ -291,15 +293,28 @@ public class CreateUserStoryUI extends JFrame {
         String priority = (String) priorityCombo.getSelectedItem();
 
         // Build dependencies string from selected values
-        List<String> selectedDeps = dependenciesList.getSelectedValuesList();
-        String dependencies = String.join(",", selectedDeps);
+        List<StoryListItem> selectedItems = dependenciesList.getSelectedValuesList();
+
+        List<Integer> selectedIds = selectedItems.stream()
+                .map(item -> item.id)
+                .toList();
+
+        String dependencies = selectedIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(","));
 
         String tags = tagsField.getText().trim();
 
         // Build session string from selected sessions (comma-separated)
-        List<String> selectedSessions = sessionList.getSelectedValuesList();
-        selectedSessions.removeIf(v -> "<None>".equals(v));
-        String session = String.join(",", selectedSessions);
+        List<StoryListItem> selectedSessions = sessionList.getSelectedValuesList();
+        selectedIds = selectedSessions.stream()
+                .map(item -> item.id)
+                .toList();
+
+        String session = selectedIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(","));
+        
 
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();

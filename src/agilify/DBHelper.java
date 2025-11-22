@@ -3,6 +3,9 @@ package agilify;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -106,6 +109,74 @@ public class DBHelper {
         }
 		return "";
 	}
+    
+    public static List<StormingSessionModel> getStormingSessions() 
+    {
+        List<StormingSessionModel> sessions = new ArrayList<>();
+        String sql = "SELECT ID, Title, Description, Tags, CreationDate FROM StormingSessions";
+        
+        try (Connection conn = DBInitializer.connectToDb();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+
+               while (rs.next()) {
+                   int id = rs.getInt("ID");
+                   String title = rs.getString("Title");
+                   String description = rs.getString("Description");
+                   String tags = rs.getString("Tags");
+
+                   // CreationDate as DATETIME -> LocalDateTime
+                   LocalDateTime creationDate = null;
+                   try {
+                       Timestamp ts = rs.getTimestamp("CreationDate");
+                       if (ts != null) {
+                           creationDate = ts.toLocalDateTime();
+                       }
+                   } catch (Exception ignored) {
+                   }
+
+                   sessions.add(new StormingSessionModel(
+                           id,
+                           title,
+                           description,
+                           tags,
+                           creationDate
+                   ));
+               }
+           } catch (Exception e) {
+               e.printStackTrace();
+           }
+           return sessions;
+      }
+    
+    
+    public static List<UserStoryModel> getUserStories() {
+        List<UserStoryModel> stories = new ArrayList<>();
+        String sql = "SELECT * FROM UserStories";
+
+        try (Connection conn = DBInitializer.connectToDb();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                stories.add(new UserStoryModel(
+                        rs.getInt("ID"),
+                        rs.getString("Title"),
+                        rs.getString("Description"),
+                        rs.getString("UserAcceptanceTest"),
+                        rs.getString("Priority"),
+                        rs.getInt("BusinessValue"),
+                        rs.getInt("EffortLevel"),
+                        rs.getString("Dependencies"),
+                        rs.getString("Tags"),
+                        rs.getString("Status")
+                ));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return stories;
+    }
 }
 
 
