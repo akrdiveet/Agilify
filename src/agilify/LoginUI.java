@@ -49,15 +49,21 @@ public class LoginUI extends JFrame {
                 String pass = new String(password.getPassword());
 
                 if (authenticator.validate(user, pass)) {
-                	String userRole = authenticator.getUserRole(user);
-                	User loggedUser = new User(user, userRole);
-                	UserManager.getInstance().login(loggedUser);
-                	
+                    String userRole = authenticator.getUserRole(user);
+                    Integer userId = DBHelper.getUserIdByUserName(user);
+                    if (userId == null) {
+                        JOptionPane.showMessageDialog(LoginUI.this, "Login error: user id not found.", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    User loggedUser = new User(userId, user, userRole);
+                    UserManager.getInstance().login(loggedUser);
+
                     HomeUI home = new HomeUI();
                     home.setVisible(true);
                     dispose();
+                }
 
-                } else {
+                else {
                     JOptionPane.showMessageDialog(LoginUI.this,
                         "Invalid username or password.",
                         "Login Failed",

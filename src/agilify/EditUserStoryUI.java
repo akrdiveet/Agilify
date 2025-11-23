@@ -3,6 +3,8 @@ package agilify;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -150,6 +152,190 @@ public class EditUserStoryUI extends JFrame {
         formScroll.getVerticalScrollBar().setUnitIncrement(16);
 
         card.add(formScroll, BorderLayout.CENTER);
+        
+        //comment section
+        JPanel commentsPanel = new JPanel(new BorderLayout());
+        commentsPanel.setBorder(BorderFactory.createTitledBorder("Comments"));
+        commentsPanel.setPreferredSize(new Dimension(360, 0));
+
+        DefaultListModel<UserStoryCommentModel> commentListModel = new DefaultListModel<>();
+        JList<UserStoryCommentModel> commentsList = new JList<>(commentListModel);
+        commentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        commentsList.setFixedCellHeight(-1); // allow variable height for multi-line
+        commentsList.setCellRenderer(new ListCellRenderer<>() {
+            private final JLabel lbl = new JLabel();
+
+            @Override
+            public Component getListCellRendererComponent(JList<? extends UserStoryCommentModel> list,
+                                                          UserStoryCommentModel value,
+                                                          int index,
+                                                          boolean isSelected,
+                                                          boolean cellHasFocus) {
+            	String userName = EditUserStoryUI.safe(DBHelper.getUserNameById(value.getUserId()));
+                String created = EditUserStoryUI.safe(value.getCreationDate());
+                String comment = EditUserStoryUI.safe(value.getComment());
+                
+                String editedSuffix = "";
+                try {
+                    java.lang.reflect.Method m = value.getClass().getMethod("getLastUpdatedDate");
+                    Object o = m.invoke(value);
+                    if (o != null) {
+                        String last = String.valueOf(o);
+                        if (last != null && !last.isBlank() &&
+                            (value.getCreationDate() == null || !last.equals(value.getCreationDate()))) {
+                            editedSuffix = " <i>(edited " + EditUserStoryUI.safe(last) + ")</i>";
+                        }
+                    }
+                } catch (Exception ignore) { /* model may not have lastUpdatedDate; that's fine */ }
+
+
+                String html = "<html><b>" + userName + "</b> (" + created + ")"
+                        + "<br/>" + comment + "</html>";
+                lbl.setText(html);
+                lbl.setOpaque(true);
+                if (isSelected) {
+                    lbl.setBackground(list.getSelectionBackground());
+                    lbl.setForeground(list.getSelectionForeground());
+                } else {
+                    lbl.setBackground(Color.WHITE);
+                    lbl.setForeground(Color.BLACK);
+                }
+                lbl.setBorder(new EmptyBorder(6, 8, 6, 8));
+                return lbl;
+            }
+        });
+
+        // Context menu
+        JPopupMenu menu = new JPopupMenu();
+        JMenuItem editItem = new JMenuItem("Edit");
+        JMenuItem deleteItem = new JMenuItem("Delete");
+        menu.add(editItem);
+        menu.add(deleteItem);
+        commentsList.setComponentPopupMenu(menu);
+
+        // Also show popup on right-click in some LAFs
+        commentsList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (e.isPopupTrigger()) {
+                    commentsList.requestFocusInWindow();
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (e.isPopupTrigger()) {
+                    commentsList.requestFocusInWindow();
+                }
+            }
+        });
+
+        Runnable reloadComments = () -> {
+            commentListModel.clear();
+            for (UserStoryCommentModel cm : UserStoryCommentDAO.listByStoryId(storyId)) {
+                commentListModel.addElement(cm);
+            }
+            if (!commentListModel.isEmpty()) {
+                commentsList.setSelectedIndex(0);
+            }
+        };
+        reloadComments.run();
+
+        // Delete comment
+        deleteItem.addActionListener(e -> {
+            int idx = commentsList.getSelectedIndex();
+            if (idx < 0) return;
+            UserStoryCommentModel cm = commentListModel.get(idx);
+
+            User current = UserManager.getInstance().getLoggedUser();
+            if (current == null) {
+                JOptionPane.showMessageDialog(this, "You must be logged in to delete comments.");
+                return;
+            }
+            if (current.getId() != cm.getUserId()) {
+                JOptionPane.showMessageDialog(this, "You can delete only your own comments.");
+                return;
+            }
+            if (JOptionPane.showConfirmDialog(this, "Delete this comment?", "Confirm",
+                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                // NOTE: For stronger security, prefer DAO signature delete(commentId, userId)
+            	UserStoryCommentDAO.delete(cm.getId(), current.getId());
+                reloadComments.run();
+            }
+        });
+
+        // Edit comment
+        editItem.addActionListener(e -> {
+            int idx = commentsList.getSelectedIndex();
+            if (idx < 0) return;
+            UserStoryCommentModel cm = commentListModel.get(idx);
+
+            User current = UserManager.getInstance().getLoggedUser();
+            if (current == null) {
+                JOptionPane.showMessageDialog(this, "You must be logged in to edit comments.");
+                return;
+            }
+            if (current.getId() != cm.getUserId()) {
+                JOptionPane.showMessageDialog(this, "You can edit only your own comments.");
+                return;
+            }
+            String newText = JOptionPane.showInputDialog(this, "Edit Comment:", cm.getComment());
+            if (newText == null) return; // cancelled
+            newText = newText.trim();
+            if (newText.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Comment cannot be empty.");
+                return;
+            }
+            if (newText.length() > 1000) {
+                JOptionPane.showMessageDialog(this, "Comments are limited to 1,000 characters.");
+                return;
+            }
+
+            UserStoryCommentDAO.update(cm.getId(), current.getId(), newText);
+            reloadComments.run();
+        });
+
+        JScrollPane commentsScroll = new JScrollPane(commentsList);
+        commentsPanel.add(commentsScroll, BorderLayout.CENTER);
+
+        // Input field + add button
+        JPanel addCommentPanel = new JPanel(new BorderLayout(8, 0));
+        JTextField commentInputField = new JTextField();
+        JButton addCommentButton = new JButton("Add Comment");
+
+        addCommentButton.addActionListener(e -> {
+            String text = commentInputField.getText();
+            if (text != null) text = text.trim();
+            if (text == null || text.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter a comment.");
+                return;
+            }
+            if (text.length() > 1000) {
+                JOptionPane.showMessageDialog(this, "Comments are limited to 1,000 characters.");
+                return;
+            }
+
+            User current = UserManager.getInstance().getLoggedUser();
+            if (current == null) {
+                JOptionPane.showMessageDialog(this, "You must be logged in to add comments.");
+                return;
+            }
+            int userId = current.getId();
+
+            UserStoryCommentDAO.insert(storyId, userId, text);
+            commentInputField.setText("");
+            reloadComments.run();
+        });
+
+        // Pressing Enter to add the comment
+        commentInputField.addActionListener(e -> addCommentButton.doClick());
+
+        addCommentPanel.add(commentInputField, BorderLayout.CENTER);
+        addCommentPanel.add(addCommentButton, BorderLayout.EAST);
+
+        commentsPanel.add(addCommentPanel, BorderLayout.SOUTH);
+
+        card.add(commentsPanel, BorderLayout.EAST);
 
         // BUTTONS
         saveButton = new JButton("Save");
@@ -342,5 +528,11 @@ public class EditUserStoryUI extends JFrame {
         hint.setForeground(new Color(120, 120, 120));
 
         panel.add(hint, gbc);
+    }
+    private static String safe(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
     }
 }
