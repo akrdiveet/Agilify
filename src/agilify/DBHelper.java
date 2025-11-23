@@ -60,7 +60,7 @@ public class DBHelper {
             String priority,
             String dependencies,
             String tags,
-            String session,      // currently unused in DB insert
+            String linkedSessions,
             int effortLevel,
             int businessValue,
             String status
@@ -68,8 +68,8 @@ public class DBHelper {
         // Insert into UserStories table used by the list/edit screens
         String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
-                     "BusinessValue, EffortLevel, Dependencies, Tags, Status) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -83,6 +83,7 @@ public class DBHelper {
             ps.setString(7, dependencies);
             ps.setString(8, tags);
             ps.setString(9, status);
+            ps.setString(10, linkedSessions);
 
             int rows = ps.executeUpdate();
             return rows > 0;
@@ -148,7 +149,8 @@ public class DBHelper {
            }
            return sessions;
       }
-
+    
+    
     public static List<UserStoryModel> getUserStories() {
         List<UserStoryModel> stories = new ArrayList<>();
         String sql = "SELECT * FROM UserStories";
@@ -168,14 +170,38 @@ public class DBHelper {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 ));
-              }
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return stories;
     }
+
+    public static String getUserNameById(int id) {
+        String sql = "SELECT FirstName, LastName, UserName FROM Users WHERE ID = ?";
+        try (Connection conn = DBInitializer.connectToDb();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String first = rs.getString("FirstName");
+                    String last = rs.getString("LastName");
+                    if (first != null && last != null && !first.isBlank() && !last.isBlank()) {
+                        return first + " " + last;
+                    }
+                    String u = rs.getString("UserName");
+                    return u == null ? "" : u;
+                }
+              }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "";
+    }
+    
     public static UserStoryModel getUserStoryById(int id) {
         String sql = "SELECT * FROM UserStories where ID = ?";
 
@@ -196,37 +222,18 @@ public class DBHelper {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 );
                 		}
-                 }
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
 		return null;
     }
-  public static String getUserNameById(int id) {
-        String sql = "SELECT FirstName, LastName, UserName FROM Users WHERE ID = ?";
-        try (Connection conn = DBInitializer.connectToDb();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    String first = rs.getString("FirstName");
-                    String last = rs.getString("LastName");
-                    if (first != null && last != null && !first.isBlank() && !last.isBlank()) {
-                        return first + " " + last;
-                    }
-                    String u = rs.getString("UserName");
-                    return u == null ? "" : u;
-                }
-              }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    return "";
-  }
-    public static Integer getUserIdByUserName(String username) {
+
+public static Integer getUserIdByUserName(String username) {
         String sql = "SELECT ID FROM Users WHERE UserName = ?";
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -239,6 +246,22 @@ public class DBHelper {
         }
         return null;
     }
+
+    public static String getSessionTitleById(int id) {
+        String sql = "SELECT Title FROM StormingSessions where ID = ?";
+
+        try (Connection conn = DBInitializer.connectToDb();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("Title");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null; // Return null if not found
+    }
 }
-
-

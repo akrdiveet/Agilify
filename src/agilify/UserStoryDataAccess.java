@@ -28,7 +28,8 @@ public class UserStoryDataAccess {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 ));
             }
         } catch (Exception e) {
@@ -56,7 +57,8 @@ public class UserStoryDataAccess {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 );
             }
         } catch (Exception e) {
@@ -77,7 +79,8 @@ public class UserStoryDataAccess {
                         "EffortLevel = %d, " +
                         "Dependencies = '%s', " +
                         "Tags = '%s', " +
-                        "Status = '%s' " +
+                        "Status = '%s', " +
+                        "LinkedSessions = '%s' " +
                         "WHERE ID = %d",
                 escape(story.getTitle()),
                 escape(story.getDescription()),
@@ -88,6 +91,7 @@ public class UserStoryDataAccess {
                 escape(story.getDependencies()),
                 escape(story.getTags()),
                 escape(story.getStatus()),
+                escape(story.getLinkedSessions()),
                 story.getId()
         );
 
@@ -125,7 +129,8 @@ public class UserStoryDataAccess {
                         rs.getInt("EffortLevel"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
-                        rs.getString("Status")
+                        rs.getString("Status"),
+                        rs.getString("LinkedSessions")
                 ));
             }
         } catch (Exception e) {

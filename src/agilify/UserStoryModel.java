@@ -14,11 +14,12 @@ public class UserStoryModel {
     private final String dependencies;
     private final String tags;
     private final String status;
+    private final String linkedSessions;
 
     // User Story constructor
     public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
-                     String priority, int businessValue, int effortLevel,
-                     String dependencies, String tags, String status) {
+                          String priority, int businessValue, int effortLevel,
+                          String dependencies, String tags, String status, String linkedSessions) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -29,6 +30,7 @@ public class UserStoryModel {
         this.dependencies = dependencies;
         this.tags = tags;
         this.status = status;
+        this.linkedSessions = linkedSessions;
     }
 
     // Getter methods
@@ -89,4 +91,36 @@ public class UserStoryModel {
     public String getStatus() {
         return status;
     }
+
+    public String getLinkedSessions() {
+        return linkedSessions;
+    }
+
+    public String getLinkedSessionsTitle() {
+        if (linkedSessions == null || linkedSessions.trim().length() == 0) {
+            return "";
+        }
+
+        String[] ids = linkedSessions.split(",");
+        StringBuilder titles = new StringBuilder();
+
+        for (String idStr : ids) {
+            try {
+                int id = Integer.parseInt(idStr.trim());
+                String sessionTitle = DBHelper.getSessionTitleById(id);
+
+                if (sessionTitle != null) {
+                    if (titles.length() > 0) {
+                        titles.append(", ");
+                    }
+                    titles.append(sessionTitle);
+                }
+            } catch (NumberFormatException e) {
+                // Handle case where an ID is not a valid number if necessary
+            }
+        }
+
+        return titles.toString();
+    }
 }
+
