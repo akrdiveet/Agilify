@@ -2,8 +2,8 @@ package agilify;
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.sql.Connection;
-import java.sql.Statement;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
 
 // User Story List View Java Class
@@ -33,11 +33,12 @@ public class UserStoryListViewUI extends JPanel {
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions"
+                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions", "Edit"
                 }, 0) {
             @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
+            public boolean isCellEditable(int row, int col) {
+                // Only Edit column is editable
+                return col == 10;
             }
         };
 
@@ -70,6 +71,12 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(9).setPreferredWidth(100);
         colModel.getColumn(10).setPreferredWidth(120);
 
+        // Edit column
+        TableColumn editCol = colModel.getColumn(10);
+        editCol.setPreferredWidth(80);
+        editCol.setCellRenderer(new EditButtonRenderer());
+        editCol.setCellEditor(new EditButtonEditor(table, this));
+
         JScrollPane scroll = new JScrollPane(table);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -92,7 +99,7 @@ public class UserStoryListViewUI extends JPanel {
 
     private void load() {
 
-        List<UserStoryModel> stories = DBHelper.getUserStories();
+        List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
 
         for (UserStoryModel story : stories) {
             model.addRow(new Object[]{
@@ -106,30 +113,83 @@ public class UserStoryListViewUI extends JPanel {
                     story.getDependencies(),
                     story.getTags(),
                     story.getStatus(),
-                    story.getLinkedSessions()
+                    story.getLinkedSessions(),
+                    "Edit" // the value for the button column (not actually used)
             });
         }
     }
+    public void refreshTable() {
+        load();
 
-
-// Insert Test Data into table SQL
-    private static void insertTestData() {
-        String sql1 = "INSERT OR IGNORE INTO UserStories (Title, Description, UserAcceptanceTest, Priority, BusinessValue, EffortLevel, Dependencies, Tags, Status,LinkedSessions) VALUES " +
-                 "('UC1', 'User Story 1', 'Testing User Story 1', 'High', 5, 5, 'None', 'user', 'Draft', 'Test')," +
-                 "('UC2', 'User Story 2', 'Testing User Story 2', 'Low', 3, 5, 'None', 'user', 'In Progress', 'Test')";
-
-
-        try (Connection conn = DBInitializer.connectToDb();
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql1);
-            System.out.println("Test user stories inserted");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
+// Button Renderer for Edit column
+        private static class EditButtonRenderer extends JButton implements TableCellRenderer {
+
+            public EditButtonRenderer() {
+                setText("Edit");
+                setFocusPainted(false);
+            }
+
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                                                           boolean isSelected, boolean hasFocus,
+                                                           int row, int column) {
+                setText("Edit");
+                if (isSelected) {
+                    setForeground(table.getSelectionForeground());
+                    setBackground(table.getSelectionBackground());
+                } else {
+                    setForeground(table.getForeground());
+                    setBackground(UIManager.getColor("Button.background"));
+                }
+                return this;
+            }
+        }
+
+        // Button Editor for Edit column
+        private static class EditButtonEditor extends AbstractCellEditor implements TableCellEditor, ActionListener {
+
+            private final JButton button;
+            private final JTable table;
+            private final UserStoryListViewUI parent;
+            private int currentRow = -1;
+
+            public EditButtonEditor(JTable table, UserStoryListViewUI parent) {
+                this.table = table;
+                this.parent = parent;
+                this.button = new JButton("Edit");
+                button.setFocusPainted(false);
+                button.addActionListener(this);
+            }
+
+            @Override
+            public Component getTableCellEditorComponent(JTable table, Object value,
+                                                         boolean isSelected, int row, int column) {
+                currentRow = row;
+                button.setText("Edit");
+                return button;
+            }
+
+            @Override
+            public Object getCellEditorValue() {
+                return "Edit";
+            }
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (currentRow >= 0) {
+                    int modelRow = table.convertRowIndexToModel(currentRow);
+                    int storyId = (int) table.getModel().getValueAt(modelRow, 0); // hidden ID column
+
+                    // Open Edit screen
+                    new EditUserStoryUI(storyId, parent::refreshTable).setVisible(true);
+                }
+                fireEditingStopped();
+            }
+        }
+
     public static void main(String[] args) {
-        insertTestData();
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("User Story Viewer");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
