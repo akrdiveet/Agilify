@@ -50,6 +50,10 @@ public class DBInitializer {
                     "Dependencies TEXT," +
                     "Tags TEXT," +
                     "Status TEXT);";
+    
+    private static final String ADD_LINKED_SESSIONS_COLUMN =
+    		"ALTER TABLE UserStories ADD COLUMN LinkedSessions TEXT;";
+
     //comments table creation SQL
     private static final String  CREATE_US_COMMENTS_TABLE=
     		"CREATE TABLE IF NOT EXISTS UsComments ( ID INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -90,6 +94,20 @@ public class DBInitializer {
             stmt.execute(CREATE_USER_STORY_TABLE);
             System.out.println("User Story table initialized successfully!");
 
+            boolean linkedSessionsExists = false;
+            try( ResultSet rs = stmt.executeQuery("PRAGMA table_info(UserStories)")){
+            	while (rs.next()) {
+                	if ("LinkedSessions".equalsIgnoreCase((rs.getString("name")))) {
+                		linkedSessionsExists = true;
+                		break;
+                	}
+                }
+            }
+            
+            if (!linkedSessionsExists)
+            {
+            	stmt.execute(ADD_LINKED_SESSIONS_COLUMN);
+            }
             stmt.execute(CREATE_US_COMMENTS_TABLE);
             System.out.println("User Story Comments table initialized successfully!");
 
