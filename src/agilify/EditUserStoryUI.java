@@ -161,7 +161,7 @@ public class EditUserStoryUI extends JFrame {
         DefaultListModel<UserStoryCommentModel> commentListModel = new DefaultListModel<>();
         JList<UserStoryCommentModel> commentsList = new JList<>(commentListModel);
         commentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        commentsList.setFixedCellHeight(-1); // allow variable height for multi-line
+        commentsList.setFixedCellHeight(-1); 
         commentsList.setCellRenderer(new ListCellRenderer<>() {
             private final JLabel lbl = new JLabel();
 
@@ -213,7 +213,7 @@ public class EditUserStoryUI extends JFrame {
         menu.add(deleteItem);
         commentsList.setComponentPopupMenu(menu);
 
-        // Also show popup on right-click in some LAFs
+        // Also show popup on right-click 
         commentsList.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -258,7 +258,6 @@ public class EditUserStoryUI extends JFrame {
             }
             if (JOptionPane.showConfirmDialog(this, "Delete this comment?", "Confirm",
                     JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-                // NOTE: For stronger security, prefer DAO signature delete(commentId, userId)
             	UserStoryCommentDAO.delete(cm.getId(), current.getId());
                 reloadComments.run();
             }
