@@ -208,7 +208,7 @@ public class EditUserStoryUI extends JFrame {
         statusCombo.setSelectedItem(s.getStatus());
 
         preselectList(dependenciesList, s.getDependencies());
-        preselectList(sessionList, "");  // sessions not saved yet
+        preselectList(sessionList, s.getLinkedSessions());
     }
 
     private void preselectList(JList<StoryListItem> list, String csv) {
