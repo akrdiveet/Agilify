@@ -94,6 +94,7 @@ public class UserStoryListViewUI extends JPanel {
 
         JPanel body = new JPanel(new BorderLayout(0, 10));
         body.setOpaque(false);
+        body.add(new QuickStoryFilters(table), BorderLayout.NORTH);
         body.add(tableCard, BorderLayout.CENTER);
 
         add(body, BorderLayout.CENTER);
