@@ -31,6 +31,7 @@ public class EditUserStoryUI extends JFrame {
     private JButton saveButton;
     private JButton cancelButton;
     private final Runnable onSaveCallback;
+    private SprintReady sprintReady;
 
 
     public EditUserStoryUI(int storyId, Runnable onSaveCallback) {
@@ -359,6 +360,8 @@ public class EditUserStoryUI extends JFrame {
         loadDependenciesFromExistingStories();
         loadSessions();
         loadStory();
+        
+        sprintReady = new SprintReady(statusCombo, effortLevelCombo, uatArea, priorityCombo);
 
         saveButton.addActionListener(e -> saveStory());
         cancelButton.addActionListener(e -> dispose());
@@ -436,6 +439,8 @@ public class EditUserStoryUI extends JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
+        
+        if (!sprintReady.enforceOnSave(this)) return;
 
         List<Integer> depIds = dependenciesList.getSelectedValuesList()
                 .stream().map(item -> item.id).toList();
