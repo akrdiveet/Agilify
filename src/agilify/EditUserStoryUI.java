@@ -40,8 +40,8 @@ public class EditUserStoryUI extends JFrame {
 
         setTitle("Agilify - Edit User Story");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(900, 600);
-        setMinimumSize(new Dimension(820, 520));
+        setSize(1100, 720);
+        setMinimumSize(new Dimension(1000, 640));
         setLocationRelativeTo(null);
 
         JPanel root = new JPanel(new BorderLayout());
@@ -150,13 +150,27 @@ public class EditUserStoryUI extends JFrame {
         JScrollPane formScroll = new JScrollPane(formPanel);
         formScroll.setBorder(null);
         formScroll.getVerticalScrollBar().setUnitIncrement(16);
+        
+        //Buttons
+        saveButton = new JButton("Save");
+        cancelButton = new JButton("Cancel");
+        stylePrimaryButton(saveButton);
+        styleSecondaryButton(cancelButton);
 
-        card.add(formScroll, BorderLayout.CENTER);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.setOpaque(false);
+        buttonPanel.setBorder(new EmptyBorder(12, 0, 0, 0));
+        buttonPanel.add(cancelButton);
+        buttonPanel.add(saveButton);
+
+        JPanel leftPanel = new JPanel(new BorderLayout());
+        leftPanel.add(formScroll, BorderLayout.CENTER);
+        leftPanel.add(buttonPanel, BorderLayout.SOUTH);
         
         //comment section
         JPanel commentsPanel = new JPanel(new BorderLayout());
         commentsPanel.setBorder(BorderFactory.createTitledBorder("Comments"));
-        commentsPanel.setPreferredSize(new Dimension(360, 0));
+        commentsPanel.setPreferredSize(new Dimension(400, 0));
 
         DefaultListModel<UserStoryCommentModel> commentListModel = new DefaultListModel<>();
         JList<UserStoryCommentModel> commentsList = new JList<>(commentListModel);
@@ -189,7 +203,7 @@ public class EditUserStoryUI extends JFrame {
                 } catch (Exception ignore) { /* model may not have lastUpdatedDate; that's fine */ }
 
 
-                String html = "<html><b>" + userName + "</b> (" + created + ")"
+                String html = "<html><b>" + userName + "</b> (" + created + ")" + editedSuffix // NEW
                         + "<br/>" + comment + "</html>";
                 lbl.setText(html);
                 lbl.setOpaque(true);
@@ -217,6 +231,10 @@ public class EditUserStoryUI extends JFrame {
         commentsList.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    int idx = commentsList.locationToIndex(e.getPoint());
+                    if (idx >= 0) commentsList.setSelectedIndex(idx);
+                }
                 if (e.isPopupTrigger()) {
                     commentsList.requestFocusInWindow();
                 }
@@ -334,22 +352,8 @@ public class EditUserStoryUI extends JFrame {
 
         commentsPanel.add(addCommentPanel, BorderLayout.SOUTH);
 
+        card.add(leftPanel, BorderLayout.CENTER); 
         card.add(commentsPanel, BorderLayout.EAST);
-
-        // BUTTONS
-        saveButton = new JButton("Save");
-        cancelButton = new JButton("Cancel");
-
-        stylePrimaryButton(saveButton);
-        styleSecondaryButton(cancelButton);
-
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.setOpaque(false);
-        buttonPanel.setBorder(new EmptyBorder(12, 0, 0, 0));
-        buttonPanel.add(cancelButton);
-        buttonPanel.add(saveButton);
-
-        card.add(buttonPanel, BorderLayout.SOUTH);
 
         // Load lists + story
         loadDependenciesFromExistingStories();
