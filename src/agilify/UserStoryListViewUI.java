@@ -33,6 +33,12 @@ public class UserStoryListViewUI extends JPanel {
         	// Open the create form
         	new CreateUserStoryUI(this::refreshTable).setVisible(true);
         });
+        //permission for PO to see create user story button
+        User u = UserManager.getInstance().getLoggedUser();
+        boolean isPO = u != null && u.getRole() != null
+                && u.getRole().trim().equalsIgnoreCase("Product Owner");
+        createBtn.setVisible(isPO);
+        
         header.add(createBtn, BorderLayout.EAST);
         model = new DefaultTableModel(
                 new Object[]{
