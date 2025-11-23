@@ -400,7 +400,7 @@ public class EditUserStoryUI extends JFrame {
         statusCombo.setSelectedItem(s.getStatus());
 
         preselectList(dependenciesList, s.getDependencies());
-        preselectList(sessionList, "");  // sessions not saved yet
+        preselectList(sessionList, s.getLinkedSessions());
     }
 
     private void preselectList(JList<StoryListItem> list, String csv) {
@@ -447,6 +447,11 @@ public class EditUserStoryUI extends JFrame {
         String dependencies = depIds.stream().map(String::valueOf)
                 .collect(Collectors.joining(","));
 
+        List<Integer> sessionsIds = sessionList.getSelectedValuesList()
+                .stream().map(item -> item.id).toList();
+        String linkedSessions = sessionsIds.stream().map(String::valueOf)
+                .collect(Collectors.joining(","));
+
 
         // sessions NOT saved yet
         String tags = tagsField.getText();
@@ -466,7 +471,8 @@ public class EditUserStoryUI extends JFrame {
                 effort,
                 dependencies,
                 tags,
-                status
+                status,
+                linkedSessions
         );
 
         boolean ok = UserStoryDataAccess.update(updated);
