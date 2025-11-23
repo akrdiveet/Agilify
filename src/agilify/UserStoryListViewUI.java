@@ -116,7 +116,7 @@ public class UserStoryListViewUI extends JPanel {
                     story.getPriority(),
                     story.getBusinessValue(),
                     story.getEffortLevel(),
-                    story.getDependencies(),
+                    story.getDependenciesTitle(),
                     story.getTags(),
                     story.getStatus(),
                     "Edit" // the value for the button column (not actually used)
