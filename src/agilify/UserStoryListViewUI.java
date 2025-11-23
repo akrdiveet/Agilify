@@ -43,12 +43,12 @@ public class UserStoryListViewUI extends JPanel {
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "Edit"
+                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions", "Edit"
                 }, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 // Only Edit column is editable 
-                return col == 10;
+                return col == 11;
             }
         };
 
@@ -71,18 +71,19 @@ public class UserStoryListViewUI extends JPanel {
         idCol.setMaxWidth(0);
         idCol.setPreferredWidth(0);
 
-        colModel.getColumn(1).setPreferredWidth(250);  // Title
-        colModel.getColumn(2).setPreferredWidth(300);  // Description
-        colModel.getColumn(3).setPreferredWidth(300);  // UAT
-        colModel.getColumn(4).setPreferredWidth(80);   // Priority
-        colModel.getColumn(5).setPreferredWidth(100);  // BV
-        colModel.getColumn(6).setPreferredWidth(80);   // Effort
-        colModel.getColumn(7).setPreferredWidth(150);  // Dependencies
-        colModel.getColumn(8).setPreferredWidth(150);  // Tags
-        colModel.getColumn(9).setPreferredWidth(100);  // Status
+        colModel.getColumn(1).setPreferredWidth(200);
+        colModel.getColumn(2).setPreferredWidth(250);
+        colModel.getColumn(3).setPreferredWidth(250);
+        colModel.getColumn(4).setPreferredWidth(80);
+        colModel.getColumn(5).setPreferredWidth(100);
+        colModel.getColumn(6).setPreferredWidth(80);
+        colModel.getColumn(7).setPreferredWidth(120);
+        colModel.getColumn(8).setPreferredWidth(120);
+        colModel.getColumn(9).setPreferredWidth(100);
+        colModel.getColumn(10).setPreferredWidth(120);
 
         // Edit column
-        TableColumn editCol = colModel.getColumn(10);
+        TableColumn editCol = colModel.getColumn(11);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
         editCol.setCellEditor(new EditButtonEditor(table, this));
@@ -125,6 +126,7 @@ public class UserStoryListViewUI extends JPanel {
                     story.getDependenciesTitle(),
                     story.getTags(),
                     story.getStatus(),
+                    story.getLinkedSessionsTitle(),
                     "Edit" // the value for the button column (not actually used)
             });
         }
