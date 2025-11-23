@@ -148,8 +148,7 @@ public class DBHelper {
            }
            return sessions;
       }
-    
-    
+
     public static List<UserStoryModel> getUserStories() {
         List<UserStoryModel> stories = new ArrayList<>();
         String sql = "SELECT * FROM UserStories";
@@ -171,13 +170,12 @@ public class DBHelper {
                         rs.getString("Tags"),
                         rs.getString("Status")
                 ));
-            }
+              }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return stories;
     }
-    
     public static UserStoryModel getUserStoryById(int id) {
         String sql = "SELECT * FROM UserStories where ID = ?";
 
@@ -201,11 +199,45 @@ public class DBHelper {
                         rs.getString("Status")
                 );
                 		}
-            }
+                 }
         } catch (Exception e) {
             e.printStackTrace();
         }
 		return null;
+    }
+  public static String getUserNameById(int id) {
+        String sql = "SELECT FirstName, LastName, UserName FROM Users WHERE ID = ?";
+        try (Connection conn = DBInitializer.connectToDb();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String first = rs.getString("FirstName");
+                    String last = rs.getString("LastName");
+                    if (first != null && last != null && !first.isBlank() && !last.isBlank()) {
+                        return first + " " + last;
+                    }
+                    String u = rs.getString("UserName");
+                    return u == null ? "" : u;
+                }
+              }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    return "";
+  }
+    public static Integer getUserIdByUserName(String username) {
+        String sql = "SELECT ID FROM Users WHERE UserName = ?";
+        try (Connection conn = DBInitializer.connectToDb();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("ID");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
 
