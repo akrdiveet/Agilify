@@ -32,6 +32,7 @@ public class UserStoryDataAccess {
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
                         assignee
+
                 ));
             }
         } catch (Exception e) {
@@ -63,6 +64,7 @@ public class UserStoryDataAccess {
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
                         assignee
+
                 );
             }
         } catch (Exception e) {
@@ -98,7 +100,6 @@ public class UserStoryDataAccess {
                 escape(story.getDependencies()),
                 escape(story.getTags()),
                 escape(story.getStatus()),
-                escape(story.getLinkedSessions()),
                 assigneeSql,
                 story.getId()
         );
@@ -141,6 +142,7 @@ public class UserStoryDataAccess {
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
                         assignee
+
                 ));
             }
         } catch (Exception e) {

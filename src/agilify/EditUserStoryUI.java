@@ -91,6 +91,7 @@ public class EditUserStoryUI extends JFrame {
 
         effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
+
         statusCombo = new JComboBox<>(new String[]{"Draft", "Sprint Ready", "In Progress", "Cancelled"});
               
         assigneeCombo = new JComboBox<>();
@@ -108,6 +109,19 @@ public class EditUserStoryUI extends JFrame {
             else text = value.getUserName();
             return new JLabel(text);
         });
+
+        
+        assigneeCombo = new JComboBox<>();
+        styleCombo(assigneeCombo);
+
+        for (User u : loadAssignableUsers()) {
+            assigneeCombo.addItem(u);
+        }
+
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
+            new JLabel(value != null ? value.getUserName() : "")
+        );
+
 
         // MULTI-SELECT LISTS
         dependenciesList = new JList<>();
@@ -420,6 +434,7 @@ public class EditUserStoryUI extends JFrame {
         preselectList(dependenciesList, s.getDependencies());
         preselectList(sessionList, s.getLinkedSessions());
         
+
         Integer assigneeId = s.getAssigneeId();
 
         if (assigneeId == null) {
@@ -492,8 +507,10 @@ public class EditUserStoryUI extends JFrame {
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
         String status = (String) statusCombo.getSelectedItem();
+
         User selected = (User) assigneeCombo.getSelectedItem();
         Integer assigneeId = (selected == null ? null : selected.getId());
+
 
         UserStoryModel updated = new UserStoryModel(
                 storyId,
