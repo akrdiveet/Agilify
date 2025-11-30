@@ -55,7 +55,7 @@ public class DBInitializer {
     		"ALTER TABLE UserStories ADD COLUMN LinkedSessions TEXT;";
 
     private static final String ADD_ASSIGNEE_COLUMN =
-            "ALTER TABLE UserStories ADD COLUMN Assignee TEXT;";
+            "ALTER TABLE UserStories ADD COLUMN Assignee INTEGER;";
 
     //comments table creation SQL
     private static final String  CREATE_US_COMMENTS_TABLE=
