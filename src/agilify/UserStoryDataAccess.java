@@ -29,7 +29,8 @@ public class UserStoryDataAccess {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        rs.getInt("Assignee")
                 ));
             }
         } catch (Exception e) {
@@ -58,7 +59,8 @@ public class UserStoryDataAccess {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        rs.getInt("Assignee")
                 );
             }
         } catch (Exception e) {
@@ -81,6 +83,7 @@ public class UserStoryDataAccess {
                         "Tags = '%s', " +
                         "Status = '%s', " +
                         "LinkedSessions = '%s' " +
+                        "Assignee = %d " + 
                         "WHERE ID = %d",
                 escape(story.getTitle()),
                 escape(story.getDescription()),
@@ -92,6 +95,7 @@ public class UserStoryDataAccess {
                 escape(story.getTags()),
                 escape(story.getStatus()),
                 escape(story.getLinkedSessions()),
+                story.getAssigneeId(),
                 story.getId()
         );
 
@@ -130,7 +134,8 @@ public class UserStoryDataAccess {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        rs.getInt("Assignee")
                 ));
             }
         } catch (Exception e) {

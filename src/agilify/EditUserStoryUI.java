@@ -32,6 +32,7 @@ public class EditUserStoryUI extends JFrame {
     private JButton cancelButton;
     private final Runnable onSaveCallback;
     private SprintReady sprintReady;
+    private JComboBox<User> assigneeCombo;
 
 
     public EditUserStoryUI(int storyId, Runnable onSaveCallback) {
@@ -91,6 +92,17 @@ public class EditUserStoryUI extends JFrame {
         effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
         statusCombo = new JComboBox<>(new String[]{"Draft", "Sprint Ready", "In Progress", "Done"});
+        
+        assigneeCombo = new JComboBox<>();
+        styleCombo(assigneeCombo);
+
+        for (User u : loadAssignableUsers()) {
+            assigneeCombo.addItem(u);
+        }
+
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
+            new JLabel(value != null ? value.getUserName() : "")
+        );
 
         // MULTI-SELECT LISTS
         dependenciesList = new JList<>();
@@ -147,6 +159,7 @@ public class EditUserStoryUI extends JFrame {
         addRow("Effort Level", effortLevelCombo, formPanel, gbc, row++);
         addRow("Business Value", businessValueCombo, formPanel, gbc, row++);
         addRow("Status", statusCombo, formPanel, gbc, row++);
+        addRow("Assignee", assigneeCombo, formPanel, gbc, row++);
 
         JScrollPane formScroll = new JScrollPane(formPanel);
         formScroll.setBorder(null);
@@ -401,6 +414,15 @@ public class EditUserStoryUI extends JFrame {
 
         preselectList(dependenciesList, s.getDependencies());
         preselectList(sessionList, s.getLinkedSessions());
+        
+        int assigneeId = s.getAssigneeId();
+
+        for (int i = 0; i < assigneeCombo.getItemCount(); i++) {
+            if (assigneeCombo.getItemAt(i).getId() == assigneeId) {
+                assigneeCombo.setSelectedIndex(i);
+                break;
+            }
+        }
     }
 
     private void preselectList(JList<StoryListItem> list, String csv) {
@@ -460,6 +482,7 @@ public class EditUserStoryUI extends JFrame {
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
         String status = (String) statusCombo.getSelectedItem();
+        int assigneeId = ((User) assigneeCombo.getSelectedItem()).getId();
 
         UserStoryModel updated = new UserStoryModel(
                 storyId,
@@ -472,7 +495,8 @@ public class EditUserStoryUI extends JFrame {
                 dependencies,
                 tags,
                 status,
-                linkedSessions
+                linkedSessions,
+                assigneeId
         );
 
         boolean ok = UserStoryDataAccess.update(updated);
@@ -548,5 +572,23 @@ public class EditUserStoryUI extends JFrame {
         return s.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;");
+    }
+    private List<User> loadAssignableUsers() {
+        List<User> users = new ArrayList<>();
+        try (var conn = DBInitializer.connectToDb();
+             var stmt = conn.createStatement();
+             var rs = stmt.executeQuery("SELECT ID, UserName, Role FROM Users WHERE Role != 'Stakeholder'")) {
+
+            while (rs.next()) {
+                users.add(new User(
+                        rs.getInt("ID"),
+                        rs.getString("UserName"),
+                        rs.getString("Role")
+                ));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return users;
     }
 }

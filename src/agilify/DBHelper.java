@@ -8,7 +8,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
-
 public class DBHelper {
 
  
@@ -63,7 +62,8 @@ public class DBHelper {
             String linkedSessions,
             int effortLevel,
             int businessValue,
-            String status
+            String status,
+            int assigneeId
     ) {
         // Insert into UserStories table used by the list/edit screens
         String sql = "INSERT INTO UserStories " +
@@ -171,7 +171,8 @@ public class DBHelper {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        rs.getInt("Assignee")
                 ));
             }
         } catch (Exception e) {
@@ -223,7 +224,8 @@ public class DBHelper {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        rs.getInt("Assignee")
                 );
                 		}
             }
