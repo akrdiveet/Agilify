@@ -6,7 +6,7 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="/Users/hoda.nasser/Desktop/Personal/SER515/PROJECT/phase2/sqlite-jdbc-3.50.3.0.jar">
+	<classpathentry kind="lib" path="/Users/chahatgrover/Downloads/sqlite-jdbc-3.51.0.0.jar">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
