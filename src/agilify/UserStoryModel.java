@@ -15,7 +15,7 @@ public class UserStoryModel {
     private final String tags;
     private final String status;
     private final String linkedSessions;
-    private final int assigneeId;
+    private final Integer assigneeId;
 
     // User Story constructor
     public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
@@ -97,8 +97,8 @@ public class UserStoryModel {
     public String getLinkedSessions() {
         return linkedSessions;
     }
-    public int getAssigneeId() {
-        return assigneeId;
+    public Integer getAssigneeId() {
+    	return assigneeId;
     }
 
     public String getLinkedSessionsTitle() {

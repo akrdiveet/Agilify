@@ -96,13 +96,18 @@ public class EditUserStoryUI extends JFrame {
         assigneeCombo = new JComboBox<>();
         styleCombo(assigneeCombo);
 
+        assigneeCombo.addItem(null);
+
         for (User u : loadAssignableUsers()) {
             assigneeCombo.addItem(u);
         }
 
-        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
-            new JLabel(value != null ? value.getUserName() : "")
-        );
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            String text;
+            if (value == null) text = "<Unassigned>";
+            else text = value.getUserName();
+            return new JLabel(text);
+        });
 
         // MULTI-SELECT LISTS
         dependenciesList = new JList<>();
@@ -415,12 +420,17 @@ public class EditUserStoryUI extends JFrame {
         preselectList(dependenciesList, s.getDependencies());
         preselectList(sessionList, s.getLinkedSessions());
         
-        int assigneeId = s.getAssigneeId();
+        Integer assigneeId = s.getAssigneeId();
 
-        for (int i = 0; i < assigneeCombo.getItemCount(); i++) {
-            if (assigneeCombo.getItemAt(i).getId() == assigneeId) {
-                assigneeCombo.setSelectedIndex(i);
-                break;
+        if (assigneeId == null) {
+            assigneeCombo.setSelectedIndex(0);
+        } else {
+            for (int i = 1; i < assigneeCombo.getItemCount(); i++) {
+                User u = assigneeCombo.getItemAt(i);
+                if (u != null && u.getId() == assigneeId) {
+                    assigneeCombo.setSelectedIndex(i);
+                    break;
+                }
             }
         }
     }
@@ -482,7 +492,8 @@ public class EditUserStoryUI extends JFrame {
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
         String status = (String) statusCombo.getSelectedItem();
-        int assigneeId = ((User) assigneeCombo.getSelectedItem()).getId();
+        User selected = (User) assigneeCombo.getSelectedItem();
+        Integer assigneeId = (selected == null ? null : selected.getId());
 
         UserStoryModel updated = new UserStoryModel(
                 storyId,

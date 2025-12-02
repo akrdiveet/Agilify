@@ -18,6 +18,7 @@ public class UserStoryDataAccess {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 stories.add(new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -30,7 +31,7 @@ public class UserStoryDataAccess {
                         rs.getString("Tags"),
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
-                        rs.getInt("Assignee")
+                        assignee
                 ));
             }
         } catch (Exception e) {
@@ -48,6 +49,7 @@ public class UserStoryDataAccess {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             if (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 return new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -60,7 +62,7 @@ public class UserStoryDataAccess {
                         rs.getString("Tags"),
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
-                        rs.getInt("Assignee")
+                        assignee
                 );
             }
         } catch (Exception e) {
@@ -71,6 +73,8 @@ public class UserStoryDataAccess {
 
     // Update an existing story (called from EditUserStoryUI)
     public static boolean update(UserStoryModel story) {
+    	
+    	String assigneeSql = (story.getAssigneeId() == null ? "NULL" : story.getAssigneeId().toString());
         String sql = String.format(
                 "UPDATE UserStories SET " +
                         "Title = '%s', " +
@@ -82,8 +86,8 @@ public class UserStoryDataAccess {
                         "Dependencies = '%s', " +
                         "Tags = '%s', " +
                         "Status = '%s', " +
-                        "LinkedSessions = '%s' " +
-                        "Assignee = %d " + 
+                        "LinkedSessions = '%s', " +
+                        "Assignee = %s " + 
                         "WHERE ID = %d",
                 escape(story.getTitle()),
                 escape(story.getDescription()),
@@ -95,7 +99,7 @@ public class UserStoryDataAccess {
                 escape(story.getTags()),
                 escape(story.getStatus()),
                 escape(story.getLinkedSessions()),
-                story.getAssigneeId(),
+                assigneeSql,
                 story.getId()
         );
 
@@ -123,6 +127,7 @@ public class UserStoryDataAccess {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 stories.add(new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -135,7 +140,7 @@ public class UserStoryDataAccess {
                         rs.getString("Tags"),
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
-                        rs.getInt("Assignee")
+                        assignee
                 ));
             }
         } catch (Exception e) {
