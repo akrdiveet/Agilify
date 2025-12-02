@@ -91,8 +91,8 @@ public class EditUserStoryUI extends JFrame {
 
         effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
-        statusCombo = new JComboBox<>(new String[]{"Draft", "Sprint Ready", "In Progress", "Done"});
-        
+        statusCombo = new JComboBox<>(new String[]{"Draft", "Sprint Ready", "In Progress", "Cancelled"});
+              
         assigneeCombo = new JComboBox<>();
         styleCombo(assigneeCombo);
 
