@@ -100,8 +100,7 @@ public class UserStoryModel {
     }
 
     public Integer getAssigneeId() {
-    	return assigneeId;
-    
+    	return assigneeId;  
     }
 
     public String getLinkedSessionsTitle() {

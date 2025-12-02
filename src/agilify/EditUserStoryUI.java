@@ -114,13 +114,18 @@ public class EditUserStoryUI extends JFrame {
         assigneeCombo = new JComboBox<>();
         styleCombo(assigneeCombo);
 
+        assigneeCombo.addItem(null);
+
         for (User u : loadAssignableUsers()) {
             assigneeCombo.addItem(u);
         }
 
-        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
-            new JLabel(value != null ? value.getUserName() : "")
-        );
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            String text;
+            if (value == null) text = "<Unassigned>";
+            else text = value.getUserName();
+            return new JLabel(text);
+        });
 
 
         // MULTI-SELECT LISTS
@@ -434,6 +439,7 @@ public class EditUserStoryUI extends JFrame {
         preselectList(dependenciesList, s.getDependencies());
         preselectList(sessionList, s.getLinkedSessions());
         
+
 
         Integer assigneeId = s.getAssigneeId();
 
