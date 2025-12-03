@@ -63,12 +63,12 @@ public class DBHelper {
             int effortLevel,
             int businessValue,
             String status,
-            int assigneeId
+            Integer assigneeId  // allow null
     ) {
         // Insert into UserStories table used by the list/edit screens
         String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
-                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions) " +
+                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions, Assignee) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
@@ -84,9 +84,14 @@ public class DBHelper {
             ps.setString(8, tags);
             ps.setString(9, status);
             ps.setString(10, linkedSessions);
+            
+            if (assigneeId == null) {
+                ps.setNull(11, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(11, assigneeId);
+            }
 
-            int rows = ps.executeUpdate();
-            return rows > 0;
+            return ps.executeUpdate() > 0;
 
         } catch (Exception ex) {
             ex.printStackTrace();

@@ -21,7 +21,7 @@ public class UserStoryModel {
     // User Story constructor
     public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
                           String priority, int businessValue, int effortLevel,
-                          String dependencies, String tags, String status, String linkedSessions, int assigneeId) {
+                          String dependencies, String tags, String status, String linkedSessions, Integer assigneeId) {
         this.id = id;
         this.title = title;
         this.description = description;

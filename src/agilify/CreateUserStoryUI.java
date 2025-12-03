@@ -103,15 +103,25 @@ public class CreateUserStoryUI extends JFrame {
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
         
         assigneeCombo = new JComboBox<>();
-        styleComboBox(assigneeCombo);
+        assigneeCombo.addItem(null);
+        
 
         for (User u : loadAssignableUsers()) {
             assigneeCombo.addItem(u);
         }
 
-        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
-            new JLabel(value != null ? value.getUserName() : "")
-        );
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel label = new JLabel();
+            label.setOpaque(true);
+
+            if (value == null) {
+                label.setText("<Unassigned>");
+            } else {
+                label.setText(value.getUserName());
+            }
+
+            return label;
+        });
 
         // Style inputs
         styleTextField(titleField);
@@ -337,7 +347,8 @@ public class CreateUserStoryUI extends JFrame {
 
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
-        int assigneeId = ((User) assigneeCombo.getSelectedItem()).getId();
+        User selected = (User) assigneeCombo.getSelectedItem();
+        Integer assigneeId = (selected == null ? null : selected.getId());
 
         String status = "Draft";  // default status
 
