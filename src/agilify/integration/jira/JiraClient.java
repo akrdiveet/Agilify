@@ -3,11 +3,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-
 public class JiraClient {
     private final JiraConfig cfg;
     private final HttpClient http = HttpClient.newHttpClient();
-
     public JiraClient(JiraConfig cfg) {
         this.cfg = cfg;
     }
