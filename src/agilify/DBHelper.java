@@ -69,7 +69,7 @@ public class DBHelper {
         String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
                      "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions, Assignee) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -165,6 +165,7 @@ public class DBHelper {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 stories.add(new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -177,7 +178,7 @@ public class DBHelper {
                         rs.getString("Tags"),
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
-                        rs.getInt("Assignee")
+                        assignee
                 ));
             }
         } catch (Exception e) {
@@ -218,6 +219,7 @@ public class DBHelper {
             	 stmt.setInt(1, id);
             	 try (ResultSet rs = stmt.executeQuery()) {
             if (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 return new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -230,7 +232,7 @@ public class DBHelper {
                         rs.getString("Tags"),
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
-                        rs.getInt("Assignee")
+                        assignee
                 );
                 		}
             }

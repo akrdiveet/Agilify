@@ -32,10 +32,6 @@ public class UserStoryDataAccess {
                         rs.getString("Status"),
                         rs.getString("LinkedSessions"),
                         assignee
-<<<<<<< HEAD
-
-=======
->>>>>>> 74eb852 (TG-86: added unassigned option to menu)
                 ));
             }
         } catch (Exception e) {
