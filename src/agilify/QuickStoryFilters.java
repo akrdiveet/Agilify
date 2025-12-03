@@ -18,22 +18,26 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 public class QuickStoryFilters extends JPanel {
+
     private final JTable table;
     private final TableRowSorter<TableModel> sorter;
 
-    private final JTextField tTitle   = new JTextField(18);
-    private final JTextField tDesc    = new JTextField(18);
-    private final JTextField tTags    = new JTextField(18);
-    private final JTextField tDate    = new JTextField(18);
+    private final JTextField tTitle = new JTextField(18);
+    private final JTextField tDesc = new JTextField(18);
+    private final JTextField tTags = new JTextField(18);
     private final JTextField tSession = new JTextField(18);
+    private final JTextField tDate;
 
     private final JComboBox<String> cPriority;
-    private final JSpinner sMinBV = new JSpinner(new SpinnerNumberModel(0,     0, 999999, 1));
-    private final JSpinner sMaxBV = new JSpinner(new SpinnerNumberModel(9999,  0, 999999, 1));
+    private final JComboBox<String> cBV;
+    private final JComboBox<String> cEffort;
+
+    private final int dateCol;
+    private final int sessionCol;
 
     public QuickStoryFilters(JTable table) {
         super(new GridBagLayout());
-        this.table  = table;
+        this.table = table;
         this.sorter = new TableRowSorter<>(table.getModel());
         table.setRowSorter(sorter);
 
@@ -41,16 +45,28 @@ public class QuickStoryFilters extends JPanel {
         setBackground(Color.WHITE);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder("Search"),
-                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)
+        ));
 
-        installPlaceholder(tTitle,   "Title...");
-        installPlaceholder(tDesc,    "Description...");
-        installPlaceholder(tTags,    "Tags...");
-        installPlaceholder(tDate,    "Date...");
+        dateCol = firstExisting("CreationDate", "CreatedDate", "Created Date");
+        sessionCol = firstExisting("Session", "Sessions", "LinkedSession", "Linked Sessions",
+                "StormingSession", "Storming Sessions", "Dependencies", "Tags");
+
+        installPlaceholder(tTitle, "Title...");
+        installPlaceholder(tDesc, "Description...");
+        installPlaceholder(tTags, "Tags...");
         installPlaceholder(tSession, "Session...");
 
+        if (dateCol >= 0) {
+            tDate = new JTextField(18);
+            installPlaceholder(tDate, "Date...");
+        } else {
+            tDate = null;
+        }
+
         cPriority = new JComboBox<>(loadPriorityOptions());
-        cPriority.setPrototypeDisplayValue("LongestValueHere");
+        cBV = new JComboBox<>(loadNumberOptions("BusinessValue", 10));
+        cEffort = new JComboBox<>(loadNumberOptions("EffortLevel", 10));
 
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 10, 4, 10);
@@ -60,133 +76,188 @@ public class QuickStoryFilters extends JPanel {
         addLabeled(c, 0, 0, "Search by Title", tTitle);
         addLabeled(c, 2, 0, "Search by Description", tDesc);
 
-        addLabeled(c, 0, 1, "Search by Tags", tTags);
-        addLabeled(c, 2, 1, "Search by Created Date", tDate);
+        addLabeled(c, 0, 1, "Priority", cPriority);
+        addLabeled(c, 2, 1, "Business Value", cBV);
 
-        addLabeled(c, 0, 2, "Priority", cPriority);
-        JPanel bvPane = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        bvPane.setOpaque(false);
-        bvPane.add(sMinBV);
-        bvPane.add(new JLabel("to"));
-        bvPane.add(sMaxBV);
-        addLabeled(c, 2, 2, "Business Value", bvPane);
+        addLabeled(c, 0, 2, "Effort Level", cEffort);
+        addLabeled(c, 2, 2, "Linked Sessions", tSession);
 
-        addLabeled(c, 0, 3, "Linked Sessions", tSession);
-        JButton clear = new JButton("Clear");
-        clear.addActionListener(e -> {
-            tTitle.setText(""); tDesc.setText(""); tTags.setText(""); tDate.setText(""); tSession.setText("");
+        addLabeled(c, 0, 3, "Search by Tags", tTags);
+        if (tDate != null) {
+            addLabeled(c, 2, 3, "Search by Created Date", tDate);
+        }
+
+        JButton searchBtn = new JButton("Search");
+        JButton clearBtn = new JButton("Clear");
+
+        searchBtn.addActionListener(e -> runSearch());
+
+        clearBtn.addActionListener(e -> {
+            clearField(tTitle);
+            clearField(tDesc);
+            clearField(tTags);
+            clearField(tSession);
+            if (tDate != null) clearField(tDate);
+
             cPriority.setSelectedIndex(0);
-            sMinBV.setValue(0); sMaxBV.setValue(9999);
-            for (JTextField f : new JTextField[]{tTitle, tDesc, tTags, tDate, tSession}) restorePlaceholderIfEmpty(f);
-        });
-        c.gridx = 3; c.gridy = 3; c.weightx = 0; c.fill = GridBagConstraints.NONE;
-        add(clear, c);
+            cBV.setSelectedIndex(0);
+            cEffort.setSelectedIndex(0);
 
-        DocumentListener dl = new DL(this::applyFilters);
-        tTitle.getDocument().addDocumentListener(dl);
-        tDesc.getDocument().addDocumentListener(dl);
-        tTags.getDocument().addDocumentListener(dl);
-        tDate.getDocument().addDocumentListener(dl);
-        tSession.getDocument().addDocumentListener(dl);
-        cPriority.addActionListener(e -> applyFilters());
-        sMinBV.addChangeListener(e -> applyFilters());
-        sMaxBV.addChangeListener(e -> applyFilters());
+            sorter.setRowFilter(null);
+        });
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(searchBtn);
+        buttonPanel.add(clearBtn);
+
+        c.gridx = 0;
+        c.gridy = 4;
+        c.gridwidth = 4;
+        c.weightx = 0;
+        c.fill = GridBagConstraints.NONE;
+        add(buttonPanel, c);
+
+        // (Deliberately not registering DocumentListeners so filtering only runs on Search)
+    }
+
+    private void runSearch() {
+        if (!hasAnyInput()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter at least one filter before searching.",
+                    "No Filters",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
         applyFilters();
     }
 
-    private void addLabeled(GridBagConstraints c, int gridx, int gridy, String label, JComponent comp) {
-        JLabel l = new JLabel(label);
-        l.setFont(l.getFont().deriveFont(Font.BOLD));
+    private boolean hasAnyInput() {
+        return has(tTitle) || has(tDesc) || has(tTags) || has(tSession) ||
+                (tDate != null && has(tDate)) ||
+                notAll(cPriority) || notAll(cBV) || notAll(cEffort);
+    }
 
-        c.gridx = gridx; c.gridy = gridy; c.weightx = 0; c.fill = GridBagConstraints.NONE;
-        add(l, c);
+    private boolean has(JTextField f) {
+        String ph = (String) f.getClientProperty("ph");
+        String v = f.getText().trim();
+        return !v.isEmpty() && !v.equals(ph);
+    }
 
-        c.gridx = gridx + 1; c.weightx = 1; c.fill = GridBagConstraints.HORIZONTAL;
-        add(comp, c);
+    private boolean notAll(JComboBox<String> c) {
+        return c.getSelectedIndex() > 0;
     }
 
     private void applyFilters() {
-        List<RowFilter<Object, Object>> fs = new ArrayList<>();
+        List<RowFilter<Object, Object>> filters = new ArrayList<>();
 
-        addText(fs, col("Title"), tTitle);
-        addText(fs, col("Description"), tDesc);
-        addText(fs, col("Tags"), tTags);
+        addTextFilter(filters, col("Title"), tTitle);
+        addTextFilter(filters, col("Description"), tDesc);
+        addTextFilter(filters, col("Tags"), tTags);
 
-        int dateCol = firstExisting("CreationDate", "CreatedDate", "Created Date");
-        if (dateCol >= 0) addText(fs, dateCol, tDate);
+        if (tDate != null && dateCol >= 0)
+            addTextFilter(filters, dateCol, tDate);
 
         String p = (String) cPriority.getSelectedItem();
         if (p != null && !"All".equalsIgnoreCase(p)) {
-            int pCol = col("Priority");
-            if (pCol >= 0) fs.add(RowFilter.regexFilter("(?i)^\\s*" + Pattern.quote(p) + "\\s*$", pCol));
+            int col = col("Priority");
+            if (col >= 0) filters.add(exactMatch(col, p));
         }
 
-        int bvCol = col("BusinessValue");
-        if (bvCol >= 0) {
-            int min = ((Number) sMinBV.getValue()).intValue();
-            int max = ((Number) sMaxBV.getValue()).intValue();
-            fs.add(new RowFilter<Object, Object>() {
-                @Override public boolean include(Entry<?, ?> e) {
-                    Object v = e.getValue(bvCol);
-                    if (v == null) return true;
-                    try {
-                        int n = (v instanceof Number) ? ((Number) v).intValue() : Integer.parseInt(v.toString().trim());
-                        return n >= min && n <= max;
-                    } catch (NumberFormatException ex) {
-                        return true; // ignore non-numeric rows
-                    }
-                }
-            });
+        String bv = (String) cBV.getSelectedItem();
+        if (bv != null && !"All".equalsIgnoreCase(bv)) {
+            int col = col("BusinessValue");
+            if (col >= 0) filters.add(exactMatch(col, bv));
         }
 
-        int sCol = firstExisting("Session", "Sessions", "LinkedSession", "Linked Sessions", "StormingSession", "Storming Sessions");
-        if (sCol < 0) sCol = col("Tags");
-        addText(fs, sCol, tSession);
+        String eff = (String) cEffort.getSelectedItem();
+        if (eff != null && !"All".equalsIgnoreCase(eff)) {
+            int col = col("EffortLevel");
+            if (col >= 0) filters.add(exactMatch(col, eff));
+        }
 
-        sorter.setRowFilter(fs.isEmpty() ? null : RowFilter.andFilter(fs));
+        if (sessionCol >= 0)
+            addTextFilter(filters, sessionCol, tSession);
+
+        sorter.setRowFilter(filters.isEmpty() ? null : RowFilter.andFilter(filters));
     }
 
-    private void addText(List<RowFilter<Object, Object>> fs, int col, JTextField field) {
-        if (col < 0) return;
+    private RowFilter<Object, Object> exactMatch(int col, String value) {
+        String rx = "(?i)^\\s*" + Pattern.quote(value.trim()) + "\\s*$";
+        return RowFilter.regexFilter(rx, col);
+    }
+
+    private void addTextFilter(List<RowFilter<Object, Object>> fs, int col, JTextField field) {
+        if (col < 0 || field == null) return;
         String ph = (String) field.getClientProperty("ph");
-        String v  = field.getText().trim();
+        String v = field.getText().trim();
         if (v.isEmpty() || v.equals(ph)) return;
         fs.add(RowFilter.regexFilter("(?i)" + Pattern.quote(v), col));
     }
 
     private int col(String name) {
         TableModel m = table.getModel();
-        for (int i = 0; i < m.getColumnCount(); i++) {
-            if (name.equalsIgnoreCase(m.getColumnName(i))) return i;
-        }
+        for (int i = 0; i < m.getColumnCount(); i++)
+            if (name.equalsIgnoreCase(m.getColumnName(i)))
+                return i;
         return -1;
     }
+
     private int firstExisting(String... names) {
-        for (String n : names) { int i = col(n); if (i >= 0) return i; }
+        for (String n : names) {
+            int i = col(n);
+            if (i >= 0) return i;
+        }
         return -1;
     }
 
     private String[] loadPriorityOptions() {
         Set<String> found = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        int pCol = col("Priority");
-        if (pCol >= 0) {
+        int col = col("Priority");
+
+        if (col >= 0) {
             TableModel m = table.getModel();
             for (int r = 0; r < m.getRowCount(); r++) {
-                Object v = m.getValueAt(r, pCol);
-                if (v != null) {
-                    String s = v.toString().trim();
-                    if (!s.isEmpty()) found.add(s);
-                }
+                Object v = m.getValueAt(r, col);
+                if (v != null) found.add(v.toString().trim());
             }
         }
-        java.util.List<String> list = new ArrayList<>();
+
+        List<String> list = new ArrayList<>();
         list.add("All");
-        if (found.isEmpty()) {
-            list.addAll(Arrays.asList("High", "Medium", "Low"));
-        } else {
-            list.addAll(found);
+
+        if (found.isEmpty()) list.addAll(Arrays.asList("High", "Medium", "Low"));
+        else list.addAll(found);
+
+        return list.toArray(new String[0]);
+    }
+
+    private String[] loadNumberOptions(String columnName, int fallbackMax) {
+        Set<Integer> nums = new TreeSet<>();
+        int col = col(columnName);
+
+        if (col >= 0) {
+            TableModel m = table.getModel();
+            for (int r = 0; r < m.getRowCount(); r++) {
+                try {
+                    Object v = m.getValueAt(r, col);
+                    if (v != null) nums.add(Integer.parseInt(v.toString().trim()));
+                } catch (Exception ignore) {}
+            }
         }
+
+        List<String> list = new ArrayList<>();
+        list.add("All");
+
+        if (nums.isEmpty()) {
+            for (int i = 1; i <= fallbackMax; i++) list.add(String.valueOf(i));
+        } else {
+            for (Integer i : nums) list.add(String.valueOf(i));
+        }
+
         return list.toArray(new String[0]);
     }
 
@@ -194,27 +265,51 @@ public class QuickStoryFilters extends JPanel {
         f.putClientProperty("ph", ph);
         f.setForeground(Color.GRAY);
         f.setText(ph);
+
         f.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent e) {
-                if (ph.equals(f.getText())) { f.setText(""); f.setForeground(Color.BLACK); }
+                if (f.getText().equals(ph)) {
+                    f.setText("");
+                    f.setForeground(Color.BLACK);
+                }
             }
             public void focusLost(java.awt.event.FocusEvent e) {
-                if (f.getText().trim().isEmpty()) { f.setForeground(Color.GRAY); f.setText(ph); }
+                if (f.getText().trim().isEmpty()) {
+                    f.setText(ph);
+                    f.setForeground(Color.GRAY);
+                }
             }
         });
     }
-    private void restorePlaceholderIfEmpty(JTextField f) {
+
+    private void clearField(JTextField f) {
+        f.setText("");
+        restorePlaceholderIfNeeded(f);
+    }
+
+    private void restorePlaceholderIfNeeded(JTextField f) {
         String ph = (String) f.getClientProperty("ph");
-        if (ph != null && f.getText().trim().isEmpty()) {
-            f.setForeground(Color.GRAY);
+        if (f.getText().trim().isEmpty()) {
             f.setText(ph);
+            f.setForeground(Color.GRAY);
         }
     }
 
-    private static final class DL implements DocumentListener {
-        private final Runnable r; DL(Runnable r){ this.r = r; }
-        public void insertUpdate(DocumentEvent e){ r.run(); }
-        public void removeUpdate(DocumentEvent e){ r.run(); }
-        public void changedUpdate(DocumentEvent e){ r.run(); }
+    private void addLabeled(GridBagConstraints c, int gridx, int gridy,
+                            String label, JComponent comp) {
+
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(lbl.getFont().deriveFont(Font.BOLD));
+
+        c.gridx = gridx;
+        c.gridy = gridy;
+        c.weightx = 0;
+        c.fill = GridBagConstraints.NONE;
+        add(lbl, c);
+
+        c.gridx = gridx + 1;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        add(comp, c);
     }
 }
