@@ -15,11 +15,13 @@ public class UserStoryModel {
     private final String tags;
     private final String status;
     private final String linkedSessions;
+    private final Integer assigneeId;
+
 
     // User Story constructor
     public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
                           String priority, int businessValue, int effortLevel,
-                          String dependencies, String tags, String status, String linkedSessions) {
+                          String dependencies, String tags, String status, String linkedSessions, Integer assigneeId) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -31,6 +33,7 @@ public class UserStoryModel {
         this.tags = tags;
         this.status = status;
         this.linkedSessions = linkedSessions;
+        this.assigneeId = assigneeId;
     }
 
     // Getter methods
@@ -94,6 +97,10 @@ public class UserStoryModel {
 
     public String getLinkedSessions() {
         return linkedSessions;
+    }
+
+    public Integer getAssigneeId() {
+    	return assigneeId;  
     }
 
     public String getLinkedSessionsTitle() {

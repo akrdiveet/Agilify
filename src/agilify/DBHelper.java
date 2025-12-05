@@ -8,7 +8,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
-
 public class DBHelper {
 
  
@@ -63,13 +62,14 @@ public class DBHelper {
             String linkedSessions,
             int effortLevel,
             int businessValue,
-            String status
+            String status,
+            Integer assigneeId  // allow null
     ) {
         // Insert into UserStories table used by the list/edit screens
         String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
-                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                     "BusinessValue, EffortLevel, Dependencies, Tags, Status, LinkedSessions, Assignee) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -84,9 +84,14 @@ public class DBHelper {
             ps.setString(8, tags);
             ps.setString(9, status);
             ps.setString(10, linkedSessions);
+            
+            if (assigneeId == null) {
+                ps.setNull(11, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(11, assigneeId);
+            }
 
-            int rows = ps.executeUpdate();
-            return rows > 0;
+            return ps.executeUpdate() > 0;
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -160,6 +165,7 @@ public class DBHelper {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 stories.add(new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -171,7 +177,8 @@ public class DBHelper {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        assignee
                 ));
             }
         } catch (Exception e) {
@@ -212,6 +219,7 @@ public class DBHelper {
             	 stmt.setInt(1, id);
             	 try (ResultSet rs = stmt.executeQuery()) {
             if (rs.next()) {
+            	Integer assignee = rs.getObject("Assignee") == null ? null : rs.getInt("Assignee");
                 return new UserStoryModel(
                         rs.getInt("ID"),
                         rs.getString("Title"),
@@ -223,7 +231,8 @@ public class DBHelper {
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status"),
-                        rs.getString("LinkedSessions")
+                        rs.getString("LinkedSessions"),
+                        assignee
                 );
                 		}
             }

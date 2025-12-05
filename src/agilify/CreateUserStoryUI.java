@@ -3,6 +3,7 @@ package agilify;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,6 +26,7 @@ public class CreateUserStoryUI extends JFrame {
 
     private JButton createButton;
     private JButton cancelButton;
+    private JComboBox<User> assigneeCombo;
     
 
     public CreateUserStoryUI(Runnable onCreateCallback) {
@@ -99,6 +101,27 @@ public class CreateUserStoryUI extends JFrame {
 
         effortLevelCombo = new JComboBox<>(new Integer[]{1, 2, 3, 5, 8, 13});
         businessValueCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
+        
+        assigneeCombo = new JComboBox<>();
+        assigneeCombo.addItem(null);
+        
+
+        for (User u : loadAssignableUsers()) {
+            assigneeCombo.addItem(u);
+        }
+
+        assigneeCombo.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel label = new JLabel();
+            label.setOpaque(true);
+
+            if (value == null) {
+                label.setText("<Unassigned>");
+            } else {
+                label.setText(value.getUserName());
+            }
+
+            return label;
+        });
 
         // Style inputs
         styleTextField(titleField);
@@ -166,6 +189,8 @@ public class CreateUserStoryUI extends JFrame {
 
         addFormRow("Effort Level", effortLevelCombo, formPanel, gbc, row++);
         addFormRow("Business Value", businessValueCombo, formPanel, gbc, row++);
+        
+        addFormRow("Assignee", assigneeCombo, formPanel, gbc, row++);
 
         // Wrap form in scroll pane (important for smaller screens)
         JScrollPane formScroll = new JScrollPane(formPanel);
@@ -322,6 +347,8 @@ public class CreateUserStoryUI extends JFrame {
 
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
+        User selected = (User) assigneeCombo.getSelectedItem();
+        Integer assigneeId = (selected == null ? null : selected.getId());
 
         String status = "Draft";  // default status
 
@@ -337,7 +364,8 @@ public class CreateUserStoryUI extends JFrame {
                 session,
                 effort,
                 bv,
-                status
+                status,
+                assigneeId
         );
 
         if (success) {
@@ -350,4 +378,23 @@ public class CreateUserStoryUI extends JFrame {
             JOptionPane.showMessageDialog(this, "Error creating user story.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+    private List<User> loadAssignableUsers() {
+        List<User> users = new ArrayList<>();
+        try (var conn = DBInitializer.connectToDb();
+             var stmt = conn.createStatement();
+             var rs = stmt.executeQuery("SELECT ID, UserName, Role FROM Users WHERE Role != 'Stakeholder'")) {
+
+            while (rs.next()) {
+                users.add(new User(
+                    rs.getInt("ID"),
+                    rs.getString("UserName"),
+                    rs.getString("Role")
+                ));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return users;
+    }
+    
 }
