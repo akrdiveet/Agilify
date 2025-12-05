@@ -27,19 +27,30 @@ public class UserStoryListViewUI extends JPanel {
 
 
         add(header, BorderLayout.NORTH);
-        JButton createBtn = new JButton("Create User Story");
+        
+        User u = UserManager.getInstance().getLoggedUser();
+        boolean isPO = u != null && u.getRole() != null
+                && u.getRole().trim().equalsIgnoreCase("Product Owner");
+        
+        JButton createBtn = new JButton("+ User Story");
         createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
         createBtn.addActionListener(e -> {
         	// Open the create form
         	new CreateUserStoryUI(this::refreshTable).setVisible(true);
         });
-        //permission for PO to see create user story button
-        User u = UserManager.getInstance().getLoggedUser();
-        boolean isPO = u != null && u.getRole() != null
-                && u.getRole().trim().equalsIgnoreCase("Product Owner");
-        createBtn.setVisible(isPO);
         
-        header.add(createBtn, BorderLayout.EAST);
+        JButton exportBtn = new JButton("Export To Jira");
+        exportBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
+        
+        //add to UI and permission for PO only to view the create user story and export to jira options
+        JPanel functionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10,0));
+        functionButtons.setOpaque(false);
+        functionButtons.add(createBtn);
+        functionButtons.add(exportBtn);
+        functionButtons.setVisible(isPO);
+        
+        header.add(functionButtons, BorderLayout.EAST);
+        
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
