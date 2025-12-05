@@ -43,12 +43,12 @@ public class UserStoryListViewUI extends JPanel {
         model = new DefaultTableModel(
                 new Object[]{
                         "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions", "Edit"
+                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions", "Assignee", "Edit"
                 }, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 // Only Edit column is editable 
-                return col == 11;
+                return col == 12;
             }
         };
 
@@ -81,9 +81,10 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(8).setPreferredWidth(120);
         colModel.getColumn(9).setPreferredWidth(100);
         colModel.getColumn(10).setPreferredWidth(120);
+        colModel.getColumn(11).setPreferredWidth(120);
 
         // Edit column
-        TableColumn editCol = colModel.getColumn(11);
+        TableColumn editCol = colModel.getColumn(12);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
         editCol.setCellEditor(new EditButtonEditor(table, this));
@@ -115,6 +116,12 @@ public class UserStoryListViewUI extends JPanel {
         List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
 
         for (UserStoryModel story : stories) {
+
+            String assigneeName = "";
+            if (story.getAssigneeId() != null) {
+                assigneeName = DBHelper.getUserNameById(story.getAssigneeId());
+            }
+
             model.addRow(new Object[]{
                     story.getId(),
                     story.getTitle(),
@@ -127,16 +134,17 @@ public class UserStoryListViewUI extends JPanel {
                     story.getTags(),
                     story.getStatus(),
                     story.getLinkedSessionsTitle(),
+                    assigneeName,
                     "Edit" // the value for the button column (not actually used)
             });
         }
     }
-    
+
     public void refreshTable() {
         load();
     }
 
-    // Button Renderer for Edit column 
+    // Button Renderer for Edit column
     private static class EditButtonRenderer extends JButton implements TableCellRenderer {
 
         public EditButtonRenderer() {
@@ -160,7 +168,7 @@ public class UserStoryListViewUI extends JPanel {
         }
     }
 
-    // Button Editor for Edit column 
+    // Button Editor for Edit column
     private static class EditButtonEditor extends AbstractCellEditor implements TableCellEditor, ActionListener {
 
         private final JButton button;
@@ -202,9 +210,9 @@ public class UserStoryListViewUI extends JPanel {
         }
     }
 
-    
+
     public static void main(String[] args) {
-        
+
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("User Story Viewer");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
