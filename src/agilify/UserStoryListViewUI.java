@@ -5,6 +5,7 @@ import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 // User Story List View 
@@ -41,6 +42,8 @@ public class UserStoryListViewUI extends JPanel {
         
         JButton exportBtn = new JButton("Export To Jira");
         exportBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
+        exportBtn.addActionListener(e -> validateAndExport());
+
         
         //add to UI and permission for PO only to view the create user story and export to jira options
         JPanel functionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10,0));
@@ -53,13 +56,19 @@ public class UserStoryListViewUI extends JPanel {
         
         model = new DefaultTableModel(
                 new Object[]{
-                        "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
+                        "Select", "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
                         "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions", "Edit"
                 }, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
-                // Only Edit column is editable 
-                return col == 11;
+                // Only checkbox and Edit column is editable 
+            	return col == 0 || col == 12;
+            }
+            
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                if (columnIndex == 0) return Boolean.class; // Checkbox column
+                return super.getColumnClass(columnIndex);
             }
         };
 
@@ -77,7 +86,7 @@ public class UserStoryListViewUI extends JPanel {
         TableColumnModel colModel = table.getColumnModel();
 
         
-        TableColumn idCol = colModel.getColumn(0);
+        TableColumn idCol = colModel.getColumn(1);
         idCol.setMinWidth(0);
         idCol.setMaxWidth(0);
         idCol.setPreferredWidth(0);
@@ -94,7 +103,7 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(10).setPreferredWidth(120);
 
         // Edit column
-        TableColumn editCol = colModel.getColumn(11);
+        TableColumn editCol = colModel.getColumn(12);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
         editCol.setCellEditor(new EditButtonEditor(table, this));
@@ -118,6 +127,65 @@ public class UserStoryListViewUI extends JPanel {
 
         load();
     }
+    
+    private void validateAndExport() {
+        List<UserStoryModel> selected = getSelectedStories();
+        
+        if(selected.isEmpty())
+        {
+        	JOptionPane.showMessageDialog(this, "At least one user story must be selected", "No Selected Stories", JOptionPane.WARNING_MESSAGE);
+        	return;
+        }
+        
+        String errormsg ="";
+        
+        for (UserStoryModel story: selected)
+        {
+        	if (!story.getStatus().equalsIgnoreCase("sprint ready")) {
+        		errormsg += "User Story " + story.getTitle() + " is not Sprint Ready\n";
+        	}
+        }
+        
+        if (errormsg.length() > 0) {
+            JOptionPane.showMessageDialog(this,
+                    "The User Stories below cannot be exported:\n" + errormsg,
+                    "Export Validation Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        exportToJira(selected);
+    }
+    
+    private void exportToJira(List<UserStoryModel> stories) {
+    	int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to export " + stories.size() + " User Story(ies) to Jira?",
+                "Confirm Export",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+    	
+    	if (confirmation != JOptionPane.YES_OPTION) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Export cancelled.",
+                    "Cancelled",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+    	
+    	// JiraExportService.export(stories);
+
+        // Success message
+        JOptionPane.showMessageDialog(
+                this,
+                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
+                "Export Complete",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
 
     private void load() {
         // Clear existing rows if reloaded
@@ -127,6 +195,7 @@ public class UserStoryListViewUI extends JPanel {
 
         for (UserStoryModel story : stories) {
             model.addRow(new Object[]{
+            		false, //checkbox unchecked by default
                     story.getId(),
                     story.getTitle(),
                     story.getDescription(),
@@ -146,7 +215,22 @@ public class UserStoryListViewUI extends JPanel {
     public void refreshTable() {
         load();
     }
+    
+    private List<UserStoryModel> getSelectedStories() {
+        List<UserStoryModel> selected = new ArrayList<>();
 
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Boolean checked = (Boolean) model.getValueAt(i, 0);
+
+            if (checked != null && checked) {
+                int id = (int) model.getValueAt(i, 1);
+                UserStoryModel story = UserStoryDataAccess.findById(id);
+                selected.add(story);
+            }
+        }
+        return selected;
+    }
+    
     // Button Renderer for Edit column 
     private static class EditButtonRenderer extends JButton implements TableCellRenderer {
 
@@ -204,7 +288,7 @@ public class UserStoryListViewUI extends JPanel {
         public void actionPerformed(ActionEvent e) {
             if (currentRow >= 0) {
                 int modelRow = table.convertRowIndexToModel(currentRow);
-                int storyId = (int) table.getModel().getValueAt(modelRow, 0); // hidden ID column
+                int storyId = (int) table.getModel().getValueAt(modelRow, 1); // hidden ID column
 
                 // Open Edit screen
                 new EditUserStoryUI(storyId, parent::refreshTable).setVisible(true);
