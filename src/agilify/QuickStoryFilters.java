@@ -52,7 +52,7 @@ public class QuickStoryFilters extends JPanel {
 
         dateCol = firstExisting("CreationDate", "CreatedDate", "Created Date");
         sessionCol = firstExisting(
-                "Session", "Sessions", 
+                "Session", "Sessions",
                 "LinkedSession", "Linked Sessions",
                 "StormingSession", "Storming Sessions",
                 "Dependencies", "Tags"
@@ -76,7 +76,7 @@ public class QuickStoryFilters extends JPanel {
 
         cBV = new JComboBox<>(new String[]{"All","1","2","3","4","5"});
 
-        cEffort = new JComboBox<>(loadNumberOptions("EffortLevel", 10));
+        cEffort = new JComboBox<>(loadEffortOptions());
 
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 10, 4, 10);
@@ -87,7 +87,7 @@ public class QuickStoryFilters extends JPanel {
         addLabeled(c, 2, 0, "Search by Description", tDesc);
 
         addLabeled(c, 0, 1, "Priority", cPriority);
-        addLabeled(c, 2, 1, "Status", cStatus); // NEW status filter row
+        addLabeled(c, 2, 1, "Status", cStatus);
 
         addLabeled(c, 0, 2, "Business Value", cBV);
         addLabeled(c, 2, 2, "Effort Level", cEffort);
@@ -257,6 +257,36 @@ public class QuickStoryFilters extends JPanel {
             for (int i = 1; i <= fallbackMax; i++) list.add(String.valueOf(i));
         } else {
             for (Integer i : nums) list.add(String.valueOf(i));
+        }
+
+        return list.toArray(new String[0]);
+    }
+
+    private String[] loadEffortOptions() {
+        int[] allowed = {1, 2, 3, 5, 8, 13};
+
+        Set<Integer> nums = new TreeSet<>();
+        int col = col("EffortLevel");
+
+        if (col >= 0) {
+            TableModel m = table.getModel();
+            for (int r = 0; r < m.getRowCount(); r++) {
+                try {
+                    Object v = m.getValueAt(r, col);
+                    if (v != null) nums.add(Integer.parseInt(v.toString().trim()));
+                } catch (Exception ignore) { }
+            }
+        }
+
+        List<String> list = new ArrayList<>();
+        list.add("All");
+
+        boolean filterToPresent = (col >= 0 && !nums.isEmpty());
+
+        for (int a : allowed) {
+            if (!filterToPresent || nums.contains(a)) {
+                list.add(String.valueOf(a));
+            }
         }
 
         return list.toArray(new String[0]);
