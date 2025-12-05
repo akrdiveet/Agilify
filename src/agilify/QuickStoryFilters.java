@@ -28,6 +28,8 @@ public class QuickStoryFilters extends JPanel {
     private final JTextField tSession = new JTextField(18);
     private final JTextField tDate;
 
+    private final JComboBox<String> cStatus;
+
     private final JComboBox<String> cPriority;
     private final JComboBox<String> cBV;
     private final JComboBox<String> cEffort;
@@ -49,8 +51,12 @@ public class QuickStoryFilters extends JPanel {
         ));
 
         dateCol = firstExisting("CreationDate", "CreatedDate", "Created Date");
-        sessionCol = firstExisting("Session", "Sessions", "LinkedSession", "Linked Sessions",
-                "StormingSession", "Storming Sessions", "Dependencies", "Tags");
+        sessionCol = firstExisting(
+                "Session", "Sessions", 
+                "LinkedSession", "Linked Sessions",
+                "StormingSession", "Storming Sessions",
+                "Dependencies", "Tags"
+        );
 
         installPlaceholder(tTitle, "Title...");
         installPlaceholder(tDesc, "Description...");
@@ -64,8 +70,12 @@ public class QuickStoryFilters extends JPanel {
             tDate = null;
         }
 
+        cStatus = new JComboBox<>(loadStatusOptions());
+
         cPriority = new JComboBox<>(loadPriorityOptions());
-        cBV = new JComboBox<>(loadNumberOptions("BusinessValue", 10));
+
+        cBV = new JComboBox<>(new String[]{"All","1","2","3","4","5"});
+
         cEffort = new JComboBox<>(loadNumberOptions("EffortLevel", 10));
 
         GridBagConstraints c = new GridBagConstraints();
@@ -77,21 +87,19 @@ public class QuickStoryFilters extends JPanel {
         addLabeled(c, 2, 0, "Search by Description", tDesc);
 
         addLabeled(c, 0, 1, "Priority", cPriority);
-        addLabeled(c, 2, 1, "Business Value", cBV);
+        addLabeled(c, 2, 1, "Status", cStatus); // NEW status filter row
 
-        addLabeled(c, 0, 2, "Effort Level", cEffort);
-        addLabeled(c, 2, 2, "Linked Sessions", tSession);
+        addLabeled(c, 0, 2, "Business Value", cBV);
+        addLabeled(c, 2, 2, "Effort Level", cEffort);
 
-        addLabeled(c, 0, 3, "Search by Tags", tTags);
+        addLabeled(c, 0, 3, "Linked Sessions", tSession);
+        addLabeled(c, 2, 3, "Search by Tags", tTags);
+
         if (tDate != null) {
-            addLabeled(c, 2, 3, "Search by Created Date", tDate);
+            addLabeled(c, 0, 4, "Search by Created Date", tDate);
         }
 
-        JButton searchBtn = new JButton("Search");
         JButton clearBtn = new JButton("Clear");
-
-        searchBtn.addActionListener(e -> runSearch());
-
         clearBtn.addActionListener(e -> {
             clearField(tTitle);
             clearField(tDesc);
@@ -100,55 +108,32 @@ public class QuickStoryFilters extends JPanel {
             if (tDate != null) clearField(tDate);
 
             cPriority.setSelectedIndex(0);
+            cStatus.setSelectedIndex(0);
             cBV.setSelectedIndex(0);
             cEffort.setSelectedIndex(0);
 
             sorter.setRowFilter(null);
         });
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
-        buttonPanel.setOpaque(false);
-        buttonPanel.add(searchBtn);
-        buttonPanel.add(clearBtn);
-
-        c.gridx = 0;
-        c.gridy = 4;
-        c.gridwidth = 4;
+        c.gridx = 3;
+        c.gridy = 5;
         c.weightx = 0;
         c.fill = GridBagConstraints.NONE;
-        add(buttonPanel, c);
+        add(clearBtn, c);
 
-        // (Deliberately not registering DocumentListeners so filtering only runs on Search)
-    }
+        DocumentListener dl = new DL(this::applyFilters);
+        tTitle.getDocument().addDocumentListener(dl);
+        tDesc.getDocument().addDocumentListener(dl);
+        tTags.getDocument().addDocumentListener(dl);
+        tSession.getDocument().addDocumentListener(dl);
+        if (tDate != null) tDate.getDocument().addDocumentListener(dl);
 
-    private void runSearch() {
-        if (!hasAnyInput()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter at least one filter before searching.",
-                    "No Filters",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
+        cPriority.addActionListener(e -> applyFilters());
+        cStatus.addActionListener(e -> applyFilters());
+        cBV.addActionListener(e -> applyFilters());
+        cEffort.addActionListener(e -> applyFilters());
 
         applyFilters();
-    }
-
-    private boolean hasAnyInput() {
-        return has(tTitle) || has(tDesc) || has(tTags) || has(tSession) ||
-                (tDate != null && has(tDate)) ||
-                notAll(cPriority) || notAll(cBV) || notAll(cEffort);
-    }
-
-    private boolean has(JTextField f) {
-        String ph = (String) f.getClientProperty("ph");
-        String v = f.getText().trim();
-        return !v.isEmpty() && !v.equals(ph);
-    }
-
-    private boolean notAll(JComboBox<String> c) {
-        return c.getSelectedIndex() > 0;
     }
 
     private void applyFilters() {
@@ -165,6 +150,12 @@ public class QuickStoryFilters extends JPanel {
         if (p != null && !"All".equalsIgnoreCase(p)) {
             int col = col("Priority");
             if (col >= 0) filters.add(exactMatch(col, p));
+        }
+
+        String st = (String) cStatus.getSelectedItem();
+        int statusCol = col("Status");
+        if (statusCol >= 0 && st != null && !"All".equalsIgnoreCase(st)) {
+            filters.add(exactMatch(statusCol, st));
         }
 
         String bv = (String) cBV.getSelectedItem();
@@ -212,6 +203,16 @@ public class QuickStoryFilters extends JPanel {
             if (i >= 0) return i;
         }
         return -1;
+    }
+
+    private String[] loadStatusOptions() {
+        List<String> s = new ArrayList<>();
+        s.add("All");
+        s.add("Draft");
+        s.add("Sprint Ready");
+        s.add("In Progress");
+        s.add("Completed");
+        return s.toArray(new String[0]);
     }
 
     private String[] loadPriorityOptions() {
@@ -293,6 +294,14 @@ public class QuickStoryFilters extends JPanel {
             f.setText(ph);
             f.setForeground(Color.GRAY);
         }
+    }
+
+    private static class DL implements DocumentListener {
+        private final Runnable r;
+        DL(Runnable r) { this.r = r; }
+        public void insertUpdate(DocumentEvent e) { r.run(); }
+        public void removeUpdate(DocumentEvent e) { r.run(); }
+        public void changedUpdate(DocumentEvent e) { r.run(); }
     }
 
     private void addLabeled(GridBagConstraints c, int gridx, int gridy,
