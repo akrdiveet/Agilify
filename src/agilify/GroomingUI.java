@@ -122,8 +122,18 @@ public class GroomingUI extends JPanel {
     // PIE: Sprint Ready vs Not Ready
     private JFreeChart sprintReadyPieChart() {
         DefaultPieDataset data = new DefaultPieDataset();
-        data.setValue("Sprint Ready", getCount("WHERE Status='Sprint Ready'"));
-        data.setValue("Not Ready", getCount("WHERE Status!='Sprint Ready'"));
+
+        int ready = getCount("WHERE Status='Sprint Ready'");
+        int notReady = getCount("WHERE Status!='Sprint Ready'");
+
+        if (ready > 0)
+            data.setValue("Sprint Ready", ready);
+
+        if (notReady > 0)
+            data.setValue("Not Ready", notReady);
+
+        if (data.getItemCount() == 0)
+            return noDataChart("No sprint readiness data");
 
         JFreeChart chart = ChartFactory.createPieChart("", data, true, true, false);
         chart.setBackgroundPaint(Color.WHITE);
@@ -134,8 +144,18 @@ public class GroomingUI extends JPanel {
     // BAR: Sprint Ready vs Not Ready
     private JFreeChart sprintReadyBarChart() {
         DefaultCategoryDataset data = new DefaultCategoryDataset();
-        data.addValue(getCount("WHERE Status='Sprint Ready'"), "Stories", "Sprint Ready");
-        data.addValue(getCount("WHERE Status!='Sprint Ready'"), "Stories", "Not Ready");
+
+        int ready = getCount("WHERE Status='Sprint Ready'");
+        int notReady = getCount("WHERE Status!='Sprint Ready'");
+
+        if (ready > 0)
+            data.addValue(ready, "Stories", "Sprint Ready");
+
+        if (notReady > 0)
+            data.addValue(notReady, "Stories", "Not Ready");
+
+        if (data.getColumnCount() == 0)
+            return noDataChart("No sprint readiness data");
 
         JFreeChart chart = ChartFactory.createBarChart("", "Status", "Count", data);
         chart.setBackgroundPaint(Color.WHITE);
@@ -147,8 +167,15 @@ public class GroomingUI extends JPanel {
     private JFreeChart effortPieChart() {
         DefaultPieDataset data = new DefaultPieDataset();
         int[] levels = {1,2,3,5,8,13};
-        for (int lvl : levels)
-            data.setValue("Effort " + lvl, getCount("WHERE EffortLevel=" + lvl));
+
+        for (int lvl : levels) {
+            int c = getCount("WHERE EffortLevel=" + lvl);
+            if (c > 0)
+                data.setValue("Effort " + lvl, c);
+        }
+
+        if (data.getItemCount() == 0)
+            return noDataChart("No effort level data");
 
         JFreeChart chart = ChartFactory.createPieChart("", data, true, true, false);
         chart.setBackgroundPaint(Color.WHITE);
@@ -160,8 +187,15 @@ public class GroomingUI extends JPanel {
     private JFreeChart effortBarChart() {
         DefaultCategoryDataset data = new DefaultCategoryDataset();
         int[] levels = {1,2,3,5,8,13};
-        for (int lvl : levels)
-            data.addValue(getCount("WHERE EffortLevel=" + lvl), "Stories", String.valueOf(lvl));
+
+        for (int lvl : levels) {
+            int c = getCount("WHERE EffortLevel=" + lvl);
+            if (c > 0)
+                data.addValue(c, "Stories", String.valueOf(lvl));
+        }
+
+        if (data.getColumnCount() == 0)
+            return noDataChart("No effort level data");
 
         JFreeChart chart = ChartFactory.createBarChart("", "Effort", "Count", data);
         chart.setBackgroundPaint(Color.WHITE);
@@ -229,6 +263,11 @@ public class GroomingUI extends JPanel {
             ex.printStackTrace();
             return 0;
         }
+    }
+    private JFreeChart noDataChart(String msg) {
+        JFreeChart chart = ChartFactory.createPieChart(msg, null, false, false, false);
+        chart.setBackgroundPaint(Color.WHITE);
+        return chart;
     }
 
     // FILTER STORIES BY STATUS
