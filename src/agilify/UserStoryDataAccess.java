@@ -8,7 +8,20 @@ import java.util.List;
 
 // Data access object class to handle database operations
 public class UserStoryDataAccess {
-	// List all user stories (used by list view and dependency dropdowns)
+
+    private static final List<DataChangeListener> listeners = new ArrayList<>();
+
+    public static void addListener(DataChangeListener listener) {
+        listeners.add(listener);
+    }
+
+    public static void notifyListeners() {
+        for (DataChangeListener listener : listeners) {
+            listener.onUserStoryDataChanged();
+        }
+    }
+
+    // List all user stories (used by list view and dependency dropdowns)
     public static List<UserStoryModel> listAll() {
         List<UserStoryModel> stories = new ArrayList<>();
         String sql = "SELECT * FROM UserStories";
@@ -107,6 +120,11 @@ public class UserStoryDataAccess {
              Statement stmt = conn.createStatement()) {
 
             int rows = stmt.executeUpdate(sql);
+
+            if (rows > 0) {
+                notifyListeners();
+            }
+
             return rows > 0;
 
         } catch (Exception e) {

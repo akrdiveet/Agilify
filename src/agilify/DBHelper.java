@@ -91,7 +91,13 @@ public class DBHelper {
                 ps.setInt(11, assigneeId);
             }
 
-            return ps.executeUpdate() > 0;
+            boolean success = ps.executeUpdate() > 0;
+
+            if (success) {
+                UserStoryDataAccess.notifyListeners();
+            }
+
+            return success;
 
         } catch (Exception ex) {
             ex.printStackTrace();
