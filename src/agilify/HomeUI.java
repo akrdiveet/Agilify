@@ -83,6 +83,13 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         CardLayout cl = (CardLayout) contentArea.getLayout();
         cl.show(contentArea, key);
     }
+    
+    @Override
+    public void onLogoutRequested() {
+        UserManager.getInstance().logout();
+        dispose();
+        new LoginUI();
+    }
 
     private JPanel createHomePage() {
         JPanel p = new JPanel(new BorderLayout());
