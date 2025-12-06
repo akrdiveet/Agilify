@@ -62,7 +62,7 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         // HN: TO DO later once the pages are implemented
         // contentArea.add(new StormingPage(), "STORMING");
         contentArea.add(new UserStoryListViewUI(), "USER_STORIES");
-        // contentArea.add(new GroomingPage(), "GROOMING");
+        contentArea.add(new GroomingUI(), "GROOMING");
 
         // Optionally set button visibility based on role (example)
         // String role = ; // replace with real logic
