@@ -36,8 +36,9 @@ public class UserStoryListViewUI extends JPanel {
         header.add(createBtn, BorderLayout.EAST);
         model = new DefaultTableModel(
                 new Object[]{
-                        "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "Edit"
+                		"ID", "Title", "Description", "UserAcceptanceTest", "Priority",
+                	    "BusinessValue", "EffortLevel", "Linked Sessions", "Dependencies",
+                	    "Tags", "Status", "Edit"
                 }, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
@@ -71,6 +72,7 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(4).setPreferredWidth(80);   // Priority
         colModel.getColumn(5).setPreferredWidth(100);  // BV
         colModel.getColumn(6).setPreferredWidth(80);   // Effort
+        colModel.getColumn(7).setPreferredWidth(150);  // Linked Sessions
         colModel.getColumn(7).setPreferredWidth(150);  // Dependencies
         colModel.getColumn(8).setPreferredWidth(150);  // Tags
         colModel.getColumn(9).setPreferredWidth(100);  // Status
@@ -117,7 +119,8 @@ public class UserStoryListViewUI extends JPanel {
                     story.getPriority(),
                     story.getBusinessValue(),
                     story.getEffortLevel(),
-                    story.getDependenciesTitle(),
+                    story.getLinkedSessions(),
+                    story.getDependencies(),
                     story.getTags(),
                     story.getStatus(),
                     "Edit" // the value for the button column (not actually used)

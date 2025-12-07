@@ -1,24 +1,34 @@
 package agilify;
 
-// User Story Model Class for object access
+//User Story Model Class for object access
 public class UserStoryModel {
 
+    private int id;
+    private String title;
+    private String description;
+    private String userAcceptanceTest;
+    private String priority;
+    private int businessValue;
+    private int effortLevel;
+    private String linkedSessions;
+    private String dependencies;
+    private String tags;
+    private String status;
 
-    private final int id;
-    private final String title;
-    private final String description;
-    private final String userAcceptanceTest;
-    private final String priority;
-    private final int businessValue;
-    private final int effortLevel;
-    private final String dependencies;
-    private final String tags;
-    private final String status;
-
-    // User Story constructor
-    public UserStoryModel(int id, String title, String description, String userAcceptanceTest,
-                     String priority, int businessValue, int effortLevel,
-                     String dependencies, String tags, String status) {
+    // FULL CONSTRUCTOR
+    public UserStoryModel(
+            int id,
+            String title,
+            String description,
+            String userAcceptanceTest,
+            String priority,
+            int businessValue,
+            int effortLevel,
+            String linkedSessions,
+            String dependencies,
+            String tags,
+            String status
+    ) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -26,67 +36,99 @@ public class UserStoryModel {
         this.priority = priority;
         this.businessValue = businessValue;
         this.effortLevel = effortLevel;
+        this.linkedSessions = linkedSessions;
         this.dependencies = dependencies;
         this.tags = tags;
         this.status = status;
     }
 
-    // Getter methods
+    // ====== GETTERS & SETTERS ======
+
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getTitle() {
         return title;
     }
 
-    public String getUserAcceptanceTest() {
-        return userAcceptanceTest;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getDescription() {
         return description;
     }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getUserAcceptanceTest() {
+        return userAcceptanceTest;
+    }
+
+    public void setUserAcceptanceTest(String userAcceptanceTest) {
+        this.userAcceptanceTest = userAcceptanceTest;
+    }
+
     public String getPriority() {
         return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
     }
 
     public int getBusinessValue() {
         return businessValue;
     }
 
+    public void setBusinessValue(int businessValue) {
+        this.businessValue = businessValue;
+    }
+
     public int getEffortLevel() {
         return effortLevel;
+    }
+
+    public void setEffortLevel(int effortLevel) {
+        this.effortLevel = effortLevel;
+    }
+
+    public String getLinkedSessions() {
+        return linkedSessions;
+    }
+
+    public void setLinkedSessions(String linkedSessions) {
+        this.linkedSessions = linkedSessions;
     }
 
     public String getDependencies() {
         return dependencies;
     }
-    
-    public String getDependenciesTitle() {
-    	if (dependencies == null || dependencies.trim().length() ==0) {
-    		return "";
-    	}
-    	
-    	String[] ids = dependencies.split(",");
-    	String titles= "";
-    	for (String id : ids) {
-    		UserStoryModel us = DBHelper.getUserStoryById(Integer.parseInt(id));
-    		if (titles.length()>0) {
-    			titles = titles.concat(", ");
-    		}
-    		titles =titles.concat(us.getTitle() );
-    	}
-    	
-        return titles;
+
+    public void setDependencies(String dependencies) {
+        this.dependencies = dependencies;
     }
 
     public String getTags() {
         return tags;
     }
 
+    public void setTags(String tags) {
+        this.tags = tags;
+    }
+
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

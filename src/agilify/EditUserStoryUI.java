@@ -266,6 +266,7 @@ public class EditUserStoryUI extends JFrame {
         int effort = (int) effortLevelCombo.getSelectedItem();
         int bv = (int) businessValueCombo.getSelectedItem();
         String status = (String) statusCombo.getSelectedItem();
+        String linkedSessions = "";
 
         UserStoryModel updated = new UserStoryModel(
                 storyId,
@@ -275,6 +276,7 @@ public class EditUserStoryUI extends JFrame {
                 priority,
                 bv,
                 effort,
+                linkedSessions, 
                 dependencies,
                 tags,
                 status

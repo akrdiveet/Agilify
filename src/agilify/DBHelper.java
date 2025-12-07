@@ -167,6 +167,7 @@ public class DBHelper {
                         rs.getString("Priority"),
                         rs.getInt("BusinessValue"),
                         rs.getInt("EffortLevel"),
+                        rs.getString("LinkedSessions"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status")
@@ -196,6 +197,7 @@ public class DBHelper {
                         rs.getString("Priority"),
                         rs.getInt("BusinessValue"),
                         rs.getInt("EffortLevel"),
+                        rs.getString("LinkedSessions"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status")

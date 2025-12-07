@@ -6,8 +6,9 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-// Data access object class to handle database operations
+//Data access object class to handle database operations
 public class UserStoryDataAccess {
+
 	// List all user stories (used by list view and dependency dropdowns)
     public static List<UserStoryModel> listAll() {
         List<UserStoryModel> stories = new ArrayList<>();
@@ -26,11 +27,13 @@ public class UserStoryDataAccess {
                         rs.getString("Priority"),
                         rs.getInt("BusinessValue"),
                         rs.getInt("EffortLevel"),
+                        rs.getString("LinkedSessions"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status")
                 ));
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -54,11 +57,13 @@ public class UserStoryDataAccess {
                         rs.getString("Priority"),
                         rs.getInt("BusinessValue"),
                         rs.getInt("EffortLevel"),
+                        rs.getString("LinkedSessions"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status")
                 );
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -75,6 +80,7 @@ public class UserStoryDataAccess {
                         "Priority = '%s', " +
                         "BusinessValue = %d, " +
                         "EffortLevel = %d, " +
+                        "LinkedSessions = '%s', " +
                         "Dependencies = '%s', " +
                         "Tags = '%s', " +
                         "Status = '%s' " +
@@ -85,6 +91,7 @@ public class UserStoryDataAccess {
                 escape(story.getPriority()),
                 story.getBusinessValue(),
                 story.getEffortLevel(),
+                escape(story.getLinkedSessions()),
                 escape(story.getDependencies()),
                 escape(story.getTags()),
                 escape(story.getStatus()),
@@ -102,10 +109,11 @@ public class UserStoryDataAccess {
             return false;
         }
     }
+
     private static String escape(String s) {
         return s == null ? "" : s.replace("'", "''");
     }
-    
+
     public static List<UserStoryModel> getUserStories() {
         List<UserStoryModel> stories = new ArrayList<>();
         String sql = "SELECT * FROM UserStories";
@@ -123,11 +131,13 @@ public class UserStoryDataAccess {
                         rs.getString("Priority"),
                         rs.getInt("BusinessValue"),
                         rs.getInt("EffortLevel"),
+                        rs.getString("LinkedSessions"),
                         rs.getString("Dependencies"),
                         rs.getString("Tags"),
                         rs.getString("Status")
                 ));
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
