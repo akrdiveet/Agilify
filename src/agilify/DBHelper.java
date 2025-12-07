@@ -54,22 +54,22 @@ public class DBHelper {
 
     // Create user story
     public static boolean createUserStory(
-            String title,
-            String description,
-            String userAcceptanceTest,
-            String priority,
-            String dependencies,
-            String tags,
-            String session,      // currently unused in DB insert
-            int effortLevel,
-            int businessValue,
-            String status
+    		String title,
+    		String description,
+    		String userAcceptanceTest,
+    		String priority,
+    		String dependencies,
+    		String tags,
+    		String linkedSessions,
+    		int effortLevel,
+    		int businessValue,
+    		String status
     ) {
         // Insert into UserStories table used by the list/edit screens
-        String sql = "INSERT INTO UserStories " +
+    	String sql = "INSERT INTO UserStories " +
                      "(Title, Description, UserAcceptanceTest, Priority, " +
-                     "BusinessValue, EffortLevel, Dependencies, Tags, Status) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                     "BusinessValue, EffortLevel, LinkedSessions, Dependencies, Tags, Status) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBInitializer.connectToDb();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -79,14 +79,14 @@ public class DBHelper {
             ps.setString(3, userAcceptanceTest);               
             ps.setString(4, priority);
             ps.setInt(5, businessValue);
-            ps.setInt(6, effortLevel);          
-            ps.setString(7, dependencies);
-            ps.setString(8, tags);
-            ps.setString(9, status);
+            ps.setInt(6, effortLevel);
+            ps.setString(7, linkedSessions);
+            ps.setString(8, dependencies);
+            ps.setString(9, tags);
+            ps.setString(10, status);
 
-            int rows = ps.executeUpdate();
-            return rows > 0;
-
+            return ps.executeUpdate() > 0;
+            
         } catch (Exception ex) {
             ex.printStackTrace();
             return false;
@@ -149,7 +149,40 @@ public class DBHelper {
            return sessions;
       }
     
-    
+    public static StormingSessionModel getStormingSessionById(int id) {
+        String sql = "SELECT ID, Title, Description, Tags, CreationDate FROM StormingSessions WHERE ID = ?";
+
+        try (Connection conn = DBInitializer.connectToDb();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+
+                    java.time.LocalDateTime creationDate = null;
+                    try {
+                        java.sql.Timestamp ts = rs.getTimestamp("CreationDate");
+                        if (ts != null) creationDate = ts.toLocalDateTime();
+                    } catch (Exception ignored) {}
+
+                    return new StormingSessionModel(
+                            rs.getInt("ID"),
+                            rs.getString("Title"),
+                            rs.getString("Description"),
+                            rs.getString("Tags"),
+                            creationDate
+                    );
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+     
     public static List<UserStoryModel> getUserStories() {
         List<UserStoryModel> stories = new ArrayList<>();
         String sql = "SELECT * FROM UserStories";

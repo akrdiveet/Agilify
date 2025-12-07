@@ -43,7 +43,7 @@ public class UserStoryListViewUI extends JPanel {
             @Override
             public boolean isCellEditable(int row, int col) {
                 // Only Edit column is editable 
-                return col == 10;
+                return col == 11;
             }
         };
 
@@ -73,12 +73,12 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(5).setPreferredWidth(100);  // BV
         colModel.getColumn(6).setPreferredWidth(80);   // Effort
         colModel.getColumn(7).setPreferredWidth(150);  // Linked Sessions
-        colModel.getColumn(7).setPreferredWidth(150);  // Dependencies
-        colModel.getColumn(8).setPreferredWidth(150);  // Tags
-        colModel.getColumn(9).setPreferredWidth(100);  // Status
+        colModel.getColumn(8).setPreferredWidth(150);  // Dependencies
+        colModel.getColumn(9).setPreferredWidth(150);  // Tags
+        colModel.getColumn(10).setPreferredWidth(100);  // Status
 
         // Edit column
-        TableColumn editCol = colModel.getColumn(10);
+        TableColumn editCol = colModel.getColumn(11);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
         editCol.setCellEditor(new EditButtonEditor(table, this));
@@ -119,8 +119,8 @@ public class UserStoryListViewUI extends JPanel {
                     story.getPriority(),
                     story.getBusinessValue(),
                     story.getEffortLevel(),
-                    story.getLinkedSessions(),
-                    story.getDependencies(),
+                    story.getLinkedSessionsTitle(),
+                    story.getDependenciesTitle(),
                     story.getTags(),
                     story.getStatus(),
                     "Edit" // the value for the button column (not actually used)

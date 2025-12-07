@@ -1,6 +1,9 @@
 package agilify;
 
 //User Story Model Class for object access
+import java.util.ArrayList;
+import java.util.List;
+
 public class UserStoryModel {
 
     private int id;
@@ -15,7 +18,7 @@ public class UserStoryModel {
     private String tags;
     private String status;
 
-    // FULL CONSTRUCTOR
+    // User Story constructor
     public UserStoryModel(
             int id,
             String title,
@@ -44,91 +47,80 @@ public class UserStoryModel {
 
     // ====== GETTERS & SETTERS ======
 
-    public int getId() {
-        return id;
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public String getUserAcceptanceTest() { return userAcceptanceTest; }
+    public void setUserAcceptanceTest(String userAcceptanceTest) { this.userAcceptanceTest = userAcceptanceTest; }
+
+    public String getPriority() { return priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+
+    public int getBusinessValue() { return businessValue; }
+    public void setBusinessValue(int businessValue) { this.businessValue = businessValue; }
+
+    public int getEffortLevel() { return effortLevel; }
+    public void setEffortLevel(int effortLevel) { this.effortLevel = effortLevel; }
+
+    public String getLinkedSessions() { return linkedSessions; }
+    public void setLinkedSessions(String linkedSessions) { 
+        this.linkedSessions = linkedSessions; 
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public String getLinkedSessionsTitle() {
+        if (linkedSessions == null || linkedSessions.isBlank()) {
+            return "";
+        }
+
+        String[] ids = linkedSessions.split(",");
+        List<String> titles = new ArrayList<>();
+
+        for (String idStr : ids) {
+            try {
+                int id = Integer.parseInt(idStr.trim());
+                StormingSessionModel session = DBHelper.getStormingSessionById(id);
+                if (session != null) {
+                    titles.add(session.getTitle());
+                }
+            } catch (Exception ignored) { }
+        }
+
+        return String.join(", ", titles);
     }
 
-    public String getTitle() {
-        return title;
+    public String getDependencies() { return dependencies; }
+    public void setDependencies(String dependencies) { this.dependencies = dependencies; }
+    
+    public String getDependenciesTitle() {
+        if (dependencies == null || dependencies.isBlank()) {
+            return "";
+        }
+
+        String[] ids = dependencies.split(",");
+        List<String> titles = new ArrayList<>();
+
+        for (String idStr : ids) {
+            try {
+                int id = Integer.parseInt(idStr.trim());
+                UserStoryModel story = UserStoryDataAccess.findById(id);
+                if (story != null) {
+                    titles.add(story.getTitle());
+                }
+            } catch (Exception ignored) {}
+        }
+
+        return String.join(", ", titles);
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getUserAcceptanceTest() {
-        return userAcceptanceTest;
-    }
-
-    public void setUserAcceptanceTest(String userAcceptanceTest) {
-        this.userAcceptanceTest = userAcceptanceTest;
-    }
-
-    public String getPriority() {
-        return priority;
-    }
-
-    public void setPriority(String priority) {
-        this.priority = priority;
-    }
-
-    public int getBusinessValue() {
-        return businessValue;
-    }
-
-    public void setBusinessValue(int businessValue) {
-        this.businessValue = businessValue;
-    }
-
-    public int getEffortLevel() {
-        return effortLevel;
-    }
-
-    public void setEffortLevel(int effortLevel) {
-        this.effortLevel = effortLevel;
-    }
-
-    public String getLinkedSessions() {
-        return linkedSessions;
-    }
-
-    public void setLinkedSessions(String linkedSessions) {
-        this.linkedSessions = linkedSessions;
-    }
-
-    public String getDependencies() {
-        return dependencies;
-    }
-
-    public void setDependencies(String dependencies) {
-        this.dependencies = dependencies;
-    }
-
-    public String getTags() {
-        return tags;
-    }
-
-    public void setTags(String tags) {
-        this.tags = tags;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }
