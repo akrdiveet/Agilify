@@ -3,7 +3,6 @@ package agilify;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JToolBar;
 import javax.swing.JPanel;
@@ -26,7 +25,6 @@ public class MainToolbar extends JToolBar {
 
     public interface ToolbarListener {
         void showPage(String key);
-        void onLogoutRequested();
     }
 
     public MainToolbar(ToolbarListener listener) {
@@ -68,13 +66,6 @@ public class MainToolbar extends JToolBar {
         btnGrooming.setFont(new Font("Lucida Grande", Font.PLAIN, 20));
         btnGrooming.addActionListener(e -> listener.showPage("GROOMING"));
         add(btnGrooming);
-        
-        addSeparator(new Dimension(20, 0));
-        
-        JButton btnLogout = new JButton("Logout");
-        btnLogout.setFont(new Font("Lucida Grande", Font.PLAIN, 20));
-        btnLogout.addActionListener(e -> listener.onLogoutRequested());
-        add(btnLogout);
 
     }
 
