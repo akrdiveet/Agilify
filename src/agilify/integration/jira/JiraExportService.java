@@ -27,6 +27,9 @@ public class JiraExportService {
         }
         return results;
     }
+    public ExportResult exportSprintReadySingle(UserStoryModel story, String jsonPayload) {
+        return client.createIssue(jsonPayload, story.getId());
+    }
 
     private boolean isSprintReady(UserStoryModel s) {
         String status = s.getStatus();

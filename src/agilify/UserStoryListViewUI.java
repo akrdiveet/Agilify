@@ -2,6 +2,13 @@ package agilify;
 
 import javax.swing.*;
 import javax.swing.table.*;
+
+import agilify.integration.jira.ExportResult;
+import agilify.integration.jira.JiraConfig;
+import agilify.integration.jira.JiraCredentialsDialog;
+import agilify.integration.jira.JiraExportService;
+import agilify.integration.jira.JiraIssueMapper;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -177,7 +184,38 @@ public class UserStoryListViewUI extends JPanel {
             return;
         }
     	
-    	// JiraExportService.export(stories);
+    	JiraCredentialsDialog dlg = new JiraCredentialsDialog(null);
+    	dlg.setVisible(true);
+
+    	if (!dlg.isConfirmed()) return;
+
+    	JiraConfig cfg = dlg.getConfig();
+
+    	if (!cfg.isValid()) {
+    	    JOptionPane.showMessageDialog(this, "Invalid Jira Config", "Error", JOptionPane.ERROR_MESSAGE);
+    	    return;
+    	}
+
+    	JiraExportService service = new JiraExportService(cfg);
+
+
+    	StringBuilder summary = new StringBuilder();
+
+    	for (UserStoryModel story : stories) {
+    	    String json = JiraIssueMapper.toIssueJson(story, cfg);
+    	    ExportResult result = service.exportSprintReadySingle(story, json);
+
+    	    summary.append("Story: ").append(story.getTitle())
+    	           .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
+    	           .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
+    	           .append("\n");
+    	}
+
+
+    	JTextArea area = new JTextArea(summary.toString());
+    	area.setEditable(false);
+
+    	JOptionPane.showMessageDialog(this, new JScrollPane(area), "Export Summary", JOptionPane.INFORMATION_MESSAGE);
 
         // Success message
         JOptionPane.showMessageDialog(
@@ -223,7 +261,7 @@ public class UserStoryListViewUI extends JPanel {
     public void refreshTable() {
         load();
     }
-    
+
     private List<UserStoryModel> getSelectedStories() {
         List<UserStoryModel> selected = new ArrayList<>();
 

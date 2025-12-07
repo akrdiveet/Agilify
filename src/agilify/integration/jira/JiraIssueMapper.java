@@ -28,6 +28,13 @@ public class JiraIssueMapper {
 
         // issue type
         sb.append(",\"issuetype\":{\"name\":\"Story\"}");
+        
+        // Priority
+        if (story.getPriority() != null && !story.getPriority().isBlank()) {
+            sb.append(",\"priority\":{\"name\":\"")
+              .append(escape(story.getPriority()))
+              .append("\"}");
+        }
 
         // description as Atlassian Document Format (ADF)
         sb.append(",\"description\":").append(descriptionDoc);
