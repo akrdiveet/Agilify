@@ -2,18 +2,16 @@ package agilify;
 
 import javax.swing.*;
 import javax.swing.table.*;
-
-import agilify.integration.jira.ExportResult;
-import agilify.integration.jira.JiraConfig;
-import agilify.integration.jira.JiraCredentialsDialog;
-import agilify.integration.jira.JiraExportService;
-import agilify.integration.jira.JiraIssueMapper;
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import agilify.integration.jira.ExportResult;
+import agilify.integration.jira.JiraConfig;
+import agilify.integration.jira.JiraCredentialsDialog;
+import agilify.integration.jira.JiraExportService;
+import agilify.integration.jira.JiraIssueMapper;
 
 // User Story List View 
 public class UserStoryListViewUI extends JPanel {
@@ -197,8 +195,6 @@ public class UserStoryListViewUI extends JPanel {
     	}
 
     	JiraExportService service = new JiraExportService(cfg);
-
-
     	StringBuilder summary = new StringBuilder();
 
     	for (UserStoryModel story : stories) {
