@@ -104,7 +104,7 @@ public class UserStoryListViewUI extends JPanel {
         colModel.getColumn(11).setPreferredWidth(120);
 
         // Edit column
-        TableColumn editCol = colModel.getColumn(12);
+        TableColumn editCol = colModel.getColumn(13);
         editCol.setPreferredWidth(80);
         editCol.setCellRenderer(new EditButtonRenderer());
         editCol.setCellEditor(new EditButtonEditor(table, this));
