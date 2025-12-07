@@ -148,14 +148,9 @@ public class GroomingUI extends JPanel {
         int ready = getCount("WHERE Status='Sprint Ready'");
         int notReady = getCount("WHERE Status!='Sprint Ready'");
 
-        if (ready > 0)
-            data.addValue(ready, "Stories", "Sprint Ready");
-
-        if (notReady > 0)
-            data.addValue(notReady, "Stories", "Not Ready");
-
-        if (data.getColumnCount() == 0)
-            return noDataChart("No sprint readiness data");
+        // ALWAYS show both categories
+        data.addValue(ready, "Stories", "Sprint Ready");
+        data.addValue(notReady, "Stories", "Not Ready");
 
         JFreeChart chart = ChartFactory.createBarChart("", "Status", "Count", data);
         chart.setBackgroundPaint(Color.WHITE);
@@ -190,8 +185,9 @@ public class GroomingUI extends JPanel {
 
         for (int lvl : levels) {
             int c = getCount("WHERE EffortLevel=" + lvl);
-            if (c > 0)
-                data.addValue(c, "Stories", String.valueOf(lvl));
+
+            // ALWAYS show effort levels 1,2,3,5,8,13
+            data.addValue(c, "Stories", String.valueOf(lvl));
         }
 
         if (data.getColumnCount() == 0)
