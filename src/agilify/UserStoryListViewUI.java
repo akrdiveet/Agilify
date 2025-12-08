@@ -16,7 +16,7 @@ import agilify.integration.jira.JiraIssueMapper;
 // User Story List View 
 public class UserStoryListViewUI extends JPanel {
     private JTable table;
-    private DefaultTableModel model;
+    DefaultTableModel model;
 
     public UserStoryListViewUI() {
         setLayout(new BorderLayout(0, 15));
@@ -373,5 +373,13 @@ public class UserStoryListViewUI extends JPanel {
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
+    }
+
+    public void clearTable() {
+        model.setRowCount(0);
+    }
+
+    public void addStoryRow(Object[] rowData) {
+        model.addRow(rowData);
     }
 }
