@@ -5,7 +5,13 @@ import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
+import agilify.integration.jira.ExportResult;
+import agilify.integration.jira.JiraConfig;
+import agilify.integration.jira.JiraCredentialsDialog;
+import agilify.integration.jira.JiraExportService;
+import agilify.integration.jira.JiraIssueMapper;
 
 // User Story List View
 public class UserStoryListViewUI extends JPanel {
@@ -114,6 +120,94 @@ public class UserStoryListViewUI extends JPanel {
         add(body, BorderLayout.CENTER);
 
         load();
+    }
+    
+    private void validateAndExport() {
+        List<UserStoryModel> selected = getSelectedStories();
+        
+        if(selected.isEmpty())
+        {
+        	JOptionPane.showMessageDialog(this, "At least one user story must be selected", "No Selected Stories", JOptionPane.WARNING_MESSAGE);
+        	return;
+        }
+        
+        String errormsg ="";
+        
+        for (UserStoryModel story: selected)
+        {
+        	if (!story.getStatus().equalsIgnoreCase("sprint ready")) {
+        		errormsg += "User Story " + story.getTitle() + " is not Sprint Ready\n";
+        	}
+        }
+        
+        if (errormsg.length() > 0) {
+            JOptionPane.showMessageDialog(this,
+                    "The User Stories below cannot be exported:\n" + errormsg,
+                    "Export Validation Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        exportToJira(selected);
+    }
+    
+    private void exportToJira(List<UserStoryModel> stories) {
+    	int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to export " + stories.size() + " User Story(ies) to Jira?",
+                "Confirm Export",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+    	
+    	if (confirmation != JOptionPane.YES_OPTION) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Export cancelled.",
+                    "Cancelled",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+    	
+    	JiraCredentialsDialog dlg = new JiraCredentialsDialog(null);
+    	dlg.setVisible(true);
+
+    	if (!dlg.isConfirmed()) return;
+
+    	JiraConfig cfg = dlg.getConfig();
+
+    	if (!cfg.isValid()) {
+    	    JOptionPane.showMessageDialog(this, "Invalid Jira Config", "Error", JOptionPane.ERROR_MESSAGE);
+    	    return;
+    	}
+
+    	JiraExportService service = new JiraExportService(cfg);
+    	StringBuilder summary = new StringBuilder();
+
+    	for (UserStoryModel story : stories) {
+    	    String json = JiraIssueMapper.toIssueJson(story, cfg);
+    	    ExportResult result = service.exportSprintReadySingle(story, json);
+
+    	    summary.append("Story: ").append(story.getTitle())
+    	           .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
+    	           .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
+    	           .append("\n");
+    	}
+
+
+    	JTextArea area = new JTextArea(summary.toString());
+    	area.setEditable(false);
+
+    	JOptionPane.showMessageDialog(this, new JScrollPane(area), "Export Summary", JOptionPane.INFORMATION_MESSAGE);
+
+        // Success message
+        JOptionPane.showMessageDialog(
+                this,
+                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
+                "Export Complete",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
 

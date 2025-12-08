@@ -32,3 +32,13 @@ Stakeholder    	Represents client or business interest, provides feedback, defin
 Product Owner	Manages the product backlog, prioritizes user stories, ensures business value.
 Scrum Master	Facilitates scrum ceremonies, removes blockers, ensures scrum process adherence.
 Developer	    Implements functionality, fixes bugs, and delivers sprint goals.
+
+# User Guide
+in your IDE, run main.java as the entry point to the system. A login popup will be displayed and you can use any of the credentials mentioned above to simulate the system for  a specific role.
+Based on the current system capabilities, you will be able to login and:
+- view/search/create/edit storming sessions for stakeholders and POs.
+- view/search storming sessions for Scrum Master and Devs
+- view/edit/add and edit and delete comments on user stories for Scrum Master and Devs
+- view/create/edit/add and edit and delete comments on user stories  for POs
+
+

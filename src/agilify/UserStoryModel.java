@@ -127,4 +127,40 @@ public class UserStoryModel {
 
         return String.join(", ", titles);
     }
+
+    public String getLinkedSessions() {
+        return linkedSessions;
+    }
+
+    public Integer getAssigneeId() {
+    	return assigneeId;  
+    }
+
+    public String getLinkedSessionsTitle() {
+        if (linkedSessions == null || linkedSessions.trim().length() == 0) {
+            return "";
+        }
+
+        String[] ids = linkedSessions.split(",");
+        StringBuilder titles = new StringBuilder();
+
+        for (String idStr : ids) {
+            try {
+                int id = Integer.parseInt(idStr.trim());
+                String sessionTitle = DBHelper.getSessionTitleById(id);
+
+                if (sessionTitle != null) {
+                    if (titles.length() > 0) {
+                        titles.append(", ");
+                    }
+                    titles.append(sessionTitle);
+                }
+            } catch (NumberFormatException e) {
+                // Handle case where an ID is not a valid number if necessary
+            }
+        }
+
+        return titles.toString();
+    }
 }
+

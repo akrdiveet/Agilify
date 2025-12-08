@@ -8,7 +8,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
-
 public class DBHelper {
 
     public static boolean userExists(String username, String password) {

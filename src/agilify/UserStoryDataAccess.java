@@ -100,6 +100,8 @@ public class UserStoryDataAccess {
 
     // Update an existing story (called from EditUserStoryUI)
     public static boolean update(UserStoryModel story) {
+    	
+    	String assigneeSql = (story.getAssigneeId() == null ? "NULL" : story.getAssigneeId().toString());
         String sql = String.format(
                 "UPDATE UserStories SET " +
                         "Title = '%s', " +
