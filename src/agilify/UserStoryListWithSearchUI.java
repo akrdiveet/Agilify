@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 public class UserStoryListWithSearchUI extends JPanel {
 
+    // Search fields
     private JTextField titleFilter;
     private JTextField descFilter;
     private JTextField tagsFilter;
@@ -19,122 +20,85 @@ public class UserStoryListWithSearchUI extends JPanel {
     private JComboBox<String> bvFilter;
     private JComboBox<String> effortFilter;
 
+    // Table panel
     private UserStoryListViewUI tablePanel;
 
     public UserStoryListWithSearchUI() {
 
         setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
+        setBackground(Color.decode("#F5F5F5"));
 
-        // ---------------- HEADER ----------------
+        // HEADER
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
-
         JLabel heading = new JLabel("User Stories");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
 
-        // ---------------- SEARCH PANEL ----------------
-        JPanel searchWrapper = new JPanel();
-        searchWrapper.setLayout(new BoxLayout(searchWrapper, BoxLayout.Y_AXIS));
-        searchWrapper.setBackground(Color.WHITE);
-        searchWrapper.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        // SEARCH PANEL
+        JPanel search = new JPanel(new GridBagLayout());
+        search.setBackground(Color.WHITE);
+        search.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 20, 8, 20),
+                BorderFactory.createTitledBorder("Search")
+        ));
 
-        JLabel searchTitle = new JLabel("Search");
-        searchTitle.setFont(new Font("SansSerif", Font.BOLD, 14));
-        searchWrapper.add(searchTitle);
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(8, 8, 8, 8);
+        gc.fill = GridBagConstraints.HORIZONTAL;
 
-        JPanel separator = new JPanel();
-        separator.setBackground(new Color(210, 210, 210));
-        separator.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
-        searchWrapper.add(separator);
-
-        JPanel filterPanel = new JPanel(new GridBagLayout());
-        filterPanel.setBackground(Color.WHITE);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 10, 6, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        titleFilter = new JTextField();
-        descFilter = new JTextField();
-        tagsFilter = new JTextField();
-        sessionFilter = new JTextField();
+        titleFilter   = new JTextField(); hint(titleFilter, "Title...");
+        descFilter    = new JTextField(); hint(descFilter , "Description...");
+        tagsFilter    = new JTextField(); hint(tagsFilter , "Tags...");
+        sessionFilter = new JTextField(); hint(sessionFilter, "Linked Sessions...");
 
         priorityFilter = new JComboBox<>(new String[]{"All", "High", "Medium", "Low"});
-        statusFilter = new JComboBox<>(new String[]{"All", "Draft", "Sprint Ready", "In Progress", "Cancelled"});
-        bvFilter = new JComboBox<>(new String[]{"All", "1", "2", "3", "4", "5"});
-        effortFilter = new JComboBox<>(new String[]{"All", "1", "2", "3", "5", "8", "13"});
+        statusFilter   = new JComboBox<>(new String[]{"All", "Draft", "Sprint Ready", "In Progress", "Cancelled"});
+        bvFilter       = new JComboBox<>(new String[]{"All", "1", "2", "3", "4", "5"});
+        effortFilter   = new JComboBox<>(new String[]{"All", "1", "2", "3", "5", "8", "13"});
 
-        int row = 0;
+        gc.gridx = 0; gc.gridy = 0; search.add(new JLabel("Search by Title"), gc);
+        gc.gridx = 1; gc.weightx = 1; search.add(titleFilter, gc);
+        gc.gridx = 2; gc.weightx = 0; search.add(new JLabel("Search by Description"), gc);
+        gc.gridx = 3; gc.weightx = 1; search.add(descFilter, gc);
 
-        gbc.gridx = 0; gbc.gridy = row;
-        filterPanel.add(new JLabel("Search by Title"), gbc);
-        gbc.gridx = 1;
-        filterPanel.add(titleFilter, gbc);
+        gc.gridx = 0; gc.gridy = 1; gc.weightx = 0; search.add(new JLabel("Priority"), gc);
+        gc.gridx = 1; gc.weightx = 1; search.add(priorityFilter, gc);
+        gc.gridx = 2; gc.weightx = 0; search.add(new JLabel("Status"), gc);
+        gc.gridx = 3; gc.weightx = 1; search.add(statusFilter, gc);
 
-        gbc.gridx = 2;
-        filterPanel.add(new JLabel("Search by Description"), gbc);
-        gbc.gridx = 3;
-        filterPanel.add(descFilter, gbc);
-        row++;
+        gc.gridx = 0; gc.gridy = 2; gc.weightx = 0; search.add(new JLabel("Business Value"), gc);
+        gc.gridx = 1; gc.weightx = 1; search.add(bvFilter, gc);
+        gc.gridx = 2; gc.weightx = 0; search.add(new JLabel("Effort Level"), gc);
+        gc.gridx = 3; gc.weightx = 1; search.add(effortFilter, gc);
 
-        gbc.gridx = 0; gbc.gridy = row;
-        filterPanel.add(new JLabel("Priority"), gbc);
-        gbc.gridx = 1;
-        filterPanel.add(priorityFilter, gbc);
+        gc.gridx = 0; gc.gridy = 3; gc.weightx = 0; search.add(new JLabel("Linked Sessions"), gc);
+        gc.gridx = 1; gc.weightx = 1; search.add(sessionFilter, gc);
+        gc.gridx = 2; gc.weightx = 0; search.add(new JLabel("Search by Tags"), gc);
+        gc.gridx = 3; gc.weightx = 1; search.add(tagsFilter, gc);
 
-        gbc.gridx = 2;
-        filterPanel.add(new JLabel("Status"), gbc);
-        gbc.gridx = 3;
-        filterPanel.add(statusFilter, gbc);
-        row++;
+        gc.gridx = 0; gc.gridy = 4; gc.gridwidth = 4; gc.weightx = 0;
+        JButton clearBtn = new JButton("Clear Filters");
+        search.add(clearBtn, gc);
 
-        gbc.gridx = 0; gbc.gridy = row;
-        filterPanel.add(new JLabel("Business Value"), gbc);
-        gbc.gridx = 1;
-        filterPanel.add(bvFilter, gbc);
+        add(search, BorderLayout.BEFORE_FIRST_LINE);
 
-        gbc.gridx = 2;
-        filterPanel.add(new JLabel("Effort Level"), gbc);
-        gbc.gridx = 3;
-        filterPanel.add(effortFilter, gbc);
-        row++;
-
-        gbc.gridx = 0; gbc.gridy = row;
-        filterPanel.add(new JLabel("Linked Sessions"), gbc);
-        gbc.gridx = 1;
-        filterPanel.add(sessionFilter, gbc);
-
-        gbc.gridx = 2;
-        filterPanel.add(new JLabel("Search by Tags"), gbc);
-        gbc.gridx = 3;
-        filterPanel.add(tagsFilter, gbc);
-        row++;
-
-        gbc.gridx = 0; gbc.gridy = row;
-        gbc.gridwidth = 4;
-        JButton clearBtn = new JButton("Clear");
-        filterPanel.add(clearBtn, gbc);
-
-        searchWrapper.add(filterPanel);
-
-        // ---------------- TABLE ----------------
+        // TABLE
         tablePanel = new UserStoryListViewUI();
 
-        JPanel page = new JPanel();
-        page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
-        page.setBackground(Color.WHITE);
-        page.add(searchWrapper);
-        page.add(Box.createVerticalStrut(10));
-        page.add(tablePanel);
+        JPanel tableCard = new JPanel(new BorderLayout());
+        tableCard.setBackground(Color.WHITE);
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 20, 20, 20),
+                BorderFactory.createTitledBorder("")
+        ));
 
-        JScrollPane scrollPane = new JScrollPane(page);
-        add(scrollPane, BorderLayout.CENTER);
+        tableCard.add(tablePanel, BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
 
-        // ---------------- LISTENERS ----------------
+        // LISTENERS
         DocumentListener live = new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { filterTable(); }
             @Override public void removeUpdate(DocumentEvent e) { filterTable(); }
@@ -163,59 +127,43 @@ public class UserStoryListWithSearchUI extends JPanel {
             filterTable();
         });
 
-        // ✅ FORCE FIRST LOAD
+        // initial load
         SwingUtilities.invokeLater(this::filterTable);
     }
 
-    // ---------------- FILTER LOGIC ----------------
     private void filterTable() {
-
         List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
 
-        String title = titleFilter.getText().trim().toLowerCase();
-        String desc = descFilter.getText().trim().toLowerCase();
-        String tags = tagsFilter.getText().trim().toLowerCase();
-        String session = sessionFilter.getText().trim().toLowerCase();
+        String title   = isRealText(titleFilter)   ? titleFilter.getText().trim().toLowerCase() : "";
+        String desc    = isRealText(descFilter)    ? descFilter.getText().trim().toLowerCase() : "";
+        String tags    = isRealText(tagsFilter)    ? tagsFilter.getText().trim().toLowerCase() : "";
+        String session = isRealText(sessionFilter) ? sessionFilter.getText().trim().toLowerCase() : "";
 
         String priority = priorityFilter.getSelectedItem().toString();
-        String status = statusFilter.getSelectedItem().toString();
-        String bv = bvFilter.getSelectedItem().toString();
-        String eff = effortFilter.getSelectedItem().toString();
+        String status   = statusFilter.getSelectedItem().toString();
+        String bv       = bvFilter.getSelectedItem().toString();
+        String eff      = effortFilter.getSelectedItem().toString();
 
         List<UserStoryModel> filtered = stories.stream().filter(s -> {
-
             if (!title.isEmpty() && !s.getTitle().toLowerCase().contains(title)) return false;
             if (!desc.isEmpty() && !s.getDescription().toLowerCase().contains(desc)) return false;
-
-            if (!tags.isEmpty()) {
-                if (s.getTags() == null || !s.getTags().toLowerCase().contains(tags)) return false;
+            if (!tags.isEmpty() && (s.getTags() == null || !s.getTags().toLowerCase().contains(tags))) return false;
+            if (!session.isEmpty()) {
+                String titles = s.getLinkedSessionsTitle() == null ? "" : s.getLinkedSessionsTitle().toLowerCase();
+                String ids = s.getLinkedSessions() == null ? "" : s.getLinkedSessions().toLowerCase();
+                if (!titles.contains(session) && !ids.contains(session)) return false;
             }
-
             if (!priority.equals("All") && !s.getPriority().equalsIgnoreCase(priority)) return false;
             if (!status.equals("All") && !s.getStatus().equalsIgnoreCase(status)) return false;
             if (!bv.equals("All") && s.getBusinessValue() != Integer.parseInt(bv)) return false;
             if (!eff.equals("All") && s.getEffortLevel() != Integer.parseInt(eff)) return false;
 
-            if (!session.isEmpty()) {
-                String titles = s.getLinkedSessionsTitle() == null ? "" : s.getLinkedSessionsTitle().toLowerCase();
-                String ids = s.getLinkedSessions() == null ? "" : s.getLinkedSessions().toLowerCase();
-
-                if (!titles.contains(session) && !ids.contains(session)) return false;
-            }
-
             return true;
-
         }).collect(Collectors.toList());
 
         tablePanel.clearTable();
-
         for (UserStoryModel story : filtered) {
-
-            String assignee = "";
-            if (story.getAssigneeId() != null) {
-                assignee = DBHelper.getUserNameById(story.getAssigneeId());
-            }
-
+            String assignee = story.getAssigneeId() == null ? "" : DBHelper.getUserNameById(story.getAssigneeId());
             tablePanel.addStoryRow(new Object[]{
                     false,
                     story.getId(),
@@ -233,5 +181,25 @@ public class UserStoryListWithSearchUI extends JPanel {
                     "Edit"
             });
         }
+    }
+
+    private static void hint(JTextField field, String text) {
+        field.setName(text);
+        field.setForeground(Color.GRAY);
+        field.setText(text);
+        field.addFocusListener(new java.awt.event.FocusAdapter(){
+            public void focusGained(java.awt.event.FocusEvent e){
+                if(field.getText().equals(text)){ field.setText(""); field.setForeground(Color.BLACK); }
+            }
+            public void focusLost(java.awt.event.FocusEvent e){
+                if(field.getText().isBlank()){ field.setText(text); field.setForeground(Color.GRAY); }
+            }
+        });
+    }
+
+    private static boolean isRealText(JTextField f) {
+        String placeholder = f.getName();
+        String txt = f.getText();
+        return txt != null && !txt.isBlank() && (placeholder == null || !txt.equals(placeholder));
     }
 }

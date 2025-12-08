@@ -375,11 +375,11 @@ public class UserStoryListViewUI extends JPanel {
         });
     }
 
+    public void clearTable() {
+        model.setRowCount(0);
+    }
+
     public void addStoryRow(Object[] rowData) {
         model.addRow(rowData);
     }
-
-	public void clearTable() {
-	    model.setRowCount(0);
-	}
 }
