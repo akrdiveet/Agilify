@@ -374,4 +374,12 @@ public class UserStoryListViewUI extends JPanel {
             frame.setVisible(true);
         });
     }
+
+    public void addStoryRow(Object[] rowData) {
+        model.addRow(rowData);
+    }
+
+	public void clearTable() {
+	    model.setRowCount(0);
+	}
 }
