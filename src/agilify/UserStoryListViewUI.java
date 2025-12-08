@@ -197,29 +197,49 @@ public class UserStoryListViewUI extends JPanel {
     	JiraExportService service = new JiraExportService(cfg);
     	StringBuilder summary = new StringBuilder();
 
+    	// Count successes and failures
+    	int successCount = 0;
+    	int failCount = 0;
+
     	for (UserStoryModel story : stories) {
     	    String json = JiraIssueMapper.toIssueJson(story, cfg);
     	    ExportResult result = service.exportSprintReadySingle(story, json);
 
+    	    if (result.success) successCount++;
+    	    else failCount++;
+
     	    summary.append("Story: ").append(story.getTitle())
-    	           .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
-    	           .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
-    	           .append("\n");
+    	            .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
+    	            .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
+    	            .append("\n");
     	}
 
-
+    	// Show summary window (unchanged)
     	JTextArea area = new JTextArea(summary.toString());
     	area.setEditable(false);
+    	JOptionPane.showMessageDialog(this, new JScrollPane(area),
+    	        "Export Summary", JOptionPane.INFORMATION_MESSAGE);
 
-    	JOptionPane.showMessageDialog(this, new JScrollPane(area), "Export Summary", JOptionPane.INFORMATION_MESSAGE);
-
-        // Success message
-        JOptionPane.showMessageDialog(
-                this,
-                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
-                "Export Complete",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+    	// FINAL STATUS POPUP (new and correct)
+    	if (failCount == 0) {
+    	    JOptionPane.showMessageDialog(this,
+    	            "All " + successCount + " User Stories exported successfully!",
+    	            "Export Successful",
+    	            JOptionPane.INFORMATION_MESSAGE);
+    	}
+    	else if (successCount == 0) {
+    	    JOptionPane.showMessageDialog(this,
+    	            "Export failed for ALL selected User Stories.",
+    	            "Export Failed",
+    	            JOptionPane.ERROR_MESSAGE);
+    	}
+    	else {
+    	    JOptionPane.showMessageDialog(this,
+    	            successCount + " succeeded, " + failCount + " failed.",
+    	            "Partial Success",
+    	            JOptionPane.WARNING_MESSAGE);
+    	
+    	}
     }
 
     private void load() {
