@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Font;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
@@ -21,7 +22,7 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
     private JPanel contentArea;
 
     public HomeUI() {
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         contentPane = new JPanel(new BorderLayout(0,0));
@@ -40,6 +41,7 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         		case "stakeholder":
         			toolbar.setUserStoriesVisible(false);
         			toolbar.setGroomingVisible(false);
+        			break;
         		default:
         			break;
         	}
@@ -48,9 +50,19 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         JPanel toolbarWrapper = new JPanel(new BorderLayout());
         toolbarWrapper.setBorder(new EmptyBorder(10, 10, 10, 10));
         toolbarWrapper.add(toolbar, BorderLayout.CENTER);
-
-        contentPane.add(toolbarWrapper, BorderLayout.NORTH);
-
+        
+        // Logout button
+        JButton btnLogout = new JButton("Logout");
+        btnLogout.setFont(new Font("Lucida Grande", Font.PLAIN, 18));
+        btnLogout.addActionListener(e -> onLogoutRequested());
+        
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        headerPanel.add(toolbarWrapper, BorderLayout.WEST);
+        headerPanel.add(btnLogout, BorderLayout.EAST);
+        
+        contentPane.add(headerPanel, BorderLayout.NORTH);
+        
         // Create CardLayout content area
         contentArea = new JPanel(new CardLayout());
         contentPane.add(contentArea, BorderLayout.CENTER);
@@ -83,6 +95,12 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
         CardLayout cl = (CardLayout) contentArea.getLayout();
         cl.show(contentArea, key);
     }
+    
+    public void onLogoutRequested() {
+        UserManager.getInstance().logout();
+        dispose();
+        new LoginUI().setVisible(true);
+    }
 
     private JPanel createHomePage() {
         JPanel p = new JPanel(new BorderLayout());
@@ -95,8 +113,8 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
 
     // main
     public static void main(String[] args) {
-        EventQueue.invokeLater(() -> {
-            new HomeUI();
+    	EventQueue.invokeLater(() -> {
+    		new LoginUI().setVisible(true);
         });
     }
 }
