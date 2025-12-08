@@ -2,27 +2,38 @@ package agilify;
 
 import javax.swing.*;
 import javax.swing.table.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.ArrayList;
 import agilify.integration.jira.ExportResult;
 import agilify.integration.jira.JiraConfig;
 import agilify.integration.jira.JiraCredentialsDialog;
 import agilify.integration.jira.JiraExportService;
 import agilify.integration.jira.JiraIssueMapper;
 
-// User Story List View 
 public class UserStoryListViewUI extends JPanel {
+
     private JTable table;
     private DefaultTableModel model;
 
+    // Filter bar fields
+    private JTextField titleFilter;
+    private JTextField descFilter;
+    private JComboBox<String> priorityFilter;
+    private JComboBox<String> statusFilter;
+    private JComboBox<String> bvFilter;
+    private JTextField tagsFilter;
+    private JComboBox<String> sessionFilter;
+    private JComboBox<String> effortFilter;
+
     public UserStoryListViewUI() {
+
         setLayout(new BorderLayout(0, 15));
         setBackground(Color.decode("#F5F5F5"));
 
-        
+        // HEADER SECTION
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
@@ -31,48 +42,185 @@ public class UserStoryListViewUI extends JPanel {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 22f));
         header.add(heading, BorderLayout.WEST);
 
-
         add(header, BorderLayout.NORTH);
-        
+
         User u = UserManager.getInstance().getLoggedUser();
         boolean isPO = u != null && u.getRole() != null
                 && u.getRole().trim().equalsIgnoreCase("Product Owner");
-        
-        JButton createBtn = new JButton("+ User Story");
-        createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
+
+        JButton createBtn = new JButton("Create User Story");
+        createBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 14f));
         createBtn.addActionListener(e -> {
-        	// Open the create form
-        	new CreateUserStoryUI(this::refreshTable).setVisible(true);
+            new CreateUserStoryUI(this::refreshTable).setVisible(true);
         });
-        
+
         JButton exportBtn = new JButton("Export To Jira");
-        exportBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 16f));
+        exportBtn.setFont(heading.getFont().deriveFont(Font.PLAIN, 14f));
         exportBtn.addActionListener(e -> validateAndExport());
 
-        
-        //add to UI and permission for PO only to view the create user story and export to jira options
-        JPanel functionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10,0));
+        JPanel functionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         functionButtons.setOpaque(false);
         functionButtons.add(createBtn);
         functionButtons.add(exportBtn);
         functionButtons.setVisible(isPO);
-        
+
         header.add(functionButtons, BorderLayout.EAST);
-        
+
+        JPanel searchBlock = new JPanel(new BorderLayout());
+        searchBlock.setBackground(Color.WHITE);
+        searchBlock.setBorder(BorderFactory.createEmptyBorder(5, 20, 0, 20));
+
+        JLabel searchLabel = new JLabel("Search");
+        searchLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
+        searchLabel.setBorder(BorderFactory.createEmptyBorder(5, 2, 5, 2));
+        searchBlock.add(searchLabel, BorderLayout.NORTH);
+
+        JPanel separator = new JPanel();
+        separator.setPreferredSize(new Dimension(1, 1));
+        separator.setBackground(new Color(210, 210, 210));
+        searchBlock.add(separator, BorderLayout.CENTER);
+
+        JPanel filterPanel = new JPanel(new GridBagLayout());
+        filterPanel.setBackground(Color.WHITE);
+        filterPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 10, 6, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+
+        titleFilter = new JTextField();
+        descFilter = new JTextField();
+        tagsFilter = new JTextField();
+
+        priorityFilter = new JComboBox<>(new String[]{"All", "High", "Medium", "Low"});
+        statusFilter   = new JComboBox<>(new String[]{"All", "Draft", "Sprint Ready", "In Progress", "Cancelled"});
+        bvFilter       = new JComboBox<>(new String[]{"All", "1", "2", "3", "4", "5"});
+        effortFilter   = new JComboBox<>(new String[]{"All", "1", "2", "3", "5", "8", "13"});
+
+        sessionFilter = new JComboBox<>();
+        sessionFilter.addItem("All");
+        for (StormingSessionModel s : DBHelper.getStormingSessions()) {
+            sessionFilter.addItem(s.getTitle() + " (ID:" + s.getId() + ")");
+        }
+
+        titleFilter.putClientProperty("JTextField.placeholderText", "Title...");
+        descFilter.putClientProperty("JTextField.placeholderText", "Description...");
+        tagsFilter.putClientProperty("JTextField.placeholderText", "Tags...");
+        sessionFilter.putClientProperty("JComboBox.placeholderText", "Session...");
+
+        int row = 0;
+
+        gbc.gridx = 0; gbc.gridy = row;
+        filterPanel.add(new JLabel("Search by Title"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(titleFilter, gbc);
+        row++;
+
+        gbc.gridx = 0; gbc.gridy = row;
+        filterPanel.add(new JLabel("Priority"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(priorityFilter, gbc);
+        row++;
+
+        gbc.gridx = 0; gbc.gridy = row;
+        filterPanel.add(new JLabel("Business Value"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(bvFilter, gbc);
+        row++;
+
+        gbc.gridx = 0; gbc.gridy = row;
+        filterPanel.add(new JLabel("Linked Sessions"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(sessionFilter, gbc);
+
+        row = 0;
+        gbc.gridx = 2; gbc.gridy = row;
+        filterPanel.add(new JLabel("Search by Description"), gbc);
+        gbc.gridx = 3;
+        filterPanel.add(descFilter, gbc);
+        row++;
+
+        gbc.gridx = 2; gbc.gridy = row;
+        filterPanel.add(new JLabel("Status"), gbc);
+        gbc.gridx = 3;
+        filterPanel.add(statusFilter, gbc);
+        row++;
+
+        gbc.gridx = 2; gbc.gridy = row;
+        filterPanel.add(new JLabel("Effort Level"), gbc);
+        gbc.gridx = 3;
+        filterPanel.add(effortFilter, gbc);
+        row++;
+
+        gbc.gridx = 2; gbc.gridy = row;
+        filterPanel.add(new JLabel("Search by Tags"), gbc);
+        gbc.gridx = 3;
+        filterPanel.add(tagsFilter, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 4;
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        JButton clearBtn = new JButton("Clear");
+        clearBtn.setPreferredSize(new Dimension(80, 28));
+        clearBtn.setFocusPainted(false);
+        clearBtn.setBackground(new Color(240, 240, 240));
+        clearBtn.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(180, 180, 180)),
+            BorderFactory.createEmptyBorder(4, 12, 4, 12)
+        ));
+        filterPanel.add(clearBtn, gbc);
+
+        searchBlock.add(filterPanel, BorderLayout.SOUTH);
+        add(searchBlock, BorderLayout.CENTER);
+
+        clearBtn.addActionListener(e -> {
+            titleFilter.setText("");
+            descFilter.setText("");
+            tagsFilter.setText("");
+            priorityFilter.setSelectedIndex(0);
+            statusFilter.setSelectedIndex(0);
+            bvFilter.setSelectedIndex(0);
+            sessionFilter.setSelectedIndex(0);
+            effortFilter.setSelectedIndex(0);
+            load();
+        });
+
+        DocumentListener live = new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { load(); }
+            public void removeUpdate(DocumentEvent e) { load(); }
+            public void changedUpdate(DocumentEvent e) { load(); }
+        };
+        titleFilter.getDocument().addDocumentListener(live);
+        descFilter.getDocument().addDocumentListener(live);
+        tagsFilter.getDocument().addDocumentListener(live);
+
+        priorityFilter.addActionListener(e -> load());
+        statusFilter.addActionListener(e -> load());
+        bvFilter.addActionListener(e -> load());
+        sessionFilter.addActionListener(e -> load());
+        effortFilter.addActionListener(e -> load());
+
+        // TABLE MODEL
         model = new DefaultTableModel(
                 new Object[]{
-                        "Select", "ID", "Title", "Description", "UserAcceptanceTest", "Priority",
-                        "BusinessValue", "EffortLevel", "Dependencies", "Tags", "Status", "LinkedSessions","Assignee", "Edit"
+                        "Select", "ID", "Title", "Description",
+                        "UserAcceptanceTest", "Priority",
+                        "BusinessValue", "EffortLevel", "Dependencies",
+                        "Tags", "Status", "LinkedSessions",
+                        "Assignee", "Edit"
                 }, 0) {
+
             @Override
             public boolean isCellEditable(int row, int col) {
-                // Only checkbox and Edit column is editable 
-            	return col == 0 || col == 13;
+                return col == 0 || col == 13;
             }
-            
+
             @Override
             public Class<?> getColumnClass(int columnIndex) {
-                if (columnIndex == 0) return Boolean.class; // Checkbox column
+                if (columnIndex == 0) return Boolean.class;
                 return super.getColumnClass(columnIndex);
             }
         };
@@ -88,147 +236,73 @@ public class UserStoryListViewUI extends JPanel {
         th.setBackground(new Color(232, 232, 232));
         th.setReorderingAllowed(false);
 
-        TableColumnModel colModel = table.getColumnModel();
-
-        
-        TableColumn idCol = colModel.getColumn(1);
-        idCol.setMinWidth(0);
-        idCol.setMaxWidth(0);
-        idCol.setPreferredWidth(0);
-
-        colModel.getColumn(1).setPreferredWidth(200);
-        colModel.getColumn(2).setPreferredWidth(250);
-        colModel.getColumn(3).setPreferredWidth(250);
-        colModel.getColumn(4).setPreferredWidth(80);
-        colModel.getColumn(5).setPreferredWidth(100);
-        colModel.getColumn(6).setPreferredWidth(80);
-        colModel.getColumn(7).setPreferredWidth(120);
-        colModel.getColumn(8).setPreferredWidth(120);
-        colModel.getColumn(9).setPreferredWidth(100);
-        colModel.getColumn(10).setPreferredWidth(120);
-        colModel.getColumn(11).setPreferredWidth(120);
-
-        // Edit column
-        TableColumn editCol = colModel.getColumn(13);
-        editCol.setPreferredWidth(80);
-        editCol.setCellRenderer(new EditButtonRenderer());
-        editCol.setCellEditor(new EditButtonEditor(table, this));
-
         JScrollPane scroll = new JScrollPane(table);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-
-        JPanel tableCard = new JPanel(new BorderLayout());
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(0, 20, 20, 20),
-                BorderFactory.createTitledBorder("")));
-        tableCard.add(scroll, BorderLayout.CENTER);
-
-        JPanel body = new JPanel(new BorderLayout(0, 10));
-        body.setOpaque(false);
-        body.add(tableCard, BorderLayout.CENTER);
-
-        add(body, BorderLayout.CENTER);
+        add(scroll, BorderLayout.SOUTH);
 
         load();
     }
-    
-    private void validateAndExport() {
-        List<UserStoryModel> selected = getSelectedStories();
-        
-        if(selected.isEmpty())
-        {
-        	JOptionPane.showMessageDialog(this, "At least one user story must be selected", "No Selected Stories", JOptionPane.WARNING_MESSAGE);
-        	return;
-        }
-        
-        String errormsg ="";
-        
-        for (UserStoryModel story: selected)
-        {
-        	if (!story.getStatus().equalsIgnoreCase("sprint ready")) {
-        		errormsg += "User Story " + story.getTitle() + " is not Sprint Ready\n";
-        	}
-        }
-        
-        if (errormsg.length() > 0) {
-            JOptionPane.showMessageDialog(this,
-                    "The User Stories below cannot be exported:\n" + errormsg,
-                    "Export Validation Failed",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
 
-        exportToJira(selected);
-    }
-    
-    private void exportToJira(List<UserStoryModel> stories) {
-    	int confirmation = JOptionPane.showConfirmDialog(
-                this,
-                "Are you sure you want to export " + stories.size() + " User Story(ies) to Jira?",
-                "Confirm Export",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-    	
-    	if (confirmation != JOptionPane.YES_OPTION) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Export cancelled.",
-                    "Cancelled",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-            return;
-        }
-    	
-    	JiraCredentialsDialog dlg = new JiraCredentialsDialog(null);
-    	dlg.setVisible(true);
-
-    	if (!dlg.isConfirmed()) return;
-
-    	JiraConfig cfg = dlg.getConfig();
-
-    	if (!cfg.isValid()) {
-    	    JOptionPane.showMessageDialog(this, "Invalid Jira Config", "Error", JOptionPane.ERROR_MESSAGE);
-    	    return;
-    	}
-
-    	JiraExportService service = new JiraExportService(cfg);
-    	StringBuilder summary = new StringBuilder();
-
-    	for (UserStoryModel story : stories) {
-    	    String json = JiraIssueMapper.toIssueJson(story, cfg);
-    	    ExportResult result = service.exportSprintReadySingle(story, json);
-
-    	    summary.append("Story: ").append(story.getTitle())
-    	           .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
-    	           .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
-    	           .append("\n");
-    	}
-
-
-    	JTextArea area = new JTextArea(summary.toString());
-    	area.setEditable(false);
-
-    	JOptionPane.showMessageDialog(this, new JScrollPane(area), "Export Summary", JOptionPane.INFORMATION_MESSAGE);
-
-        // Success message
-        JOptionPane.showMessageDialog(
-                this,
-                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
-                "Export Complete",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+    private void refreshTable() {
+        load();
     }
 
     private void load() {
-        // Clear existing rows if reloaded
+
         model.setRowCount(0);
 
         List<UserStoryModel> stories = UserStoryDataAccess.getUserStories();
 
-        for (UserStoryModel story : stories) {
+        String titleTxt = titleFilter.getText().trim().toLowerCase();
+        String descTxt = descFilter.getText().trim().toLowerCase();
+        String tagsTxt = tagsFilter.getText().trim().toLowerCase();
+
+        String priorityTxt = priorityFilter.getSelectedItem().toString();
+        String statusTxt = statusFilter.getSelectedItem().toString();
+        String bvTxt = bvFilter.getSelectedItem().toString();
+        String sessionTxt = sessionFilter.getSelectedItem().toString();
+        String effTxt = effortFilter.getSelectedItem().toString();
+
+        List<UserStoryModel> filtered = stories.stream().filter(us -> {
+
+            if (!titleTxt.isEmpty()
+                    && !us.getTitle().toLowerCase().contains(titleTxt)) return false;
+
+            if (!descTxt.isEmpty()
+                    && !us.getDescription().toLowerCase().contains(descTxt)) return false;
+
+            if (!tagsTxt.isEmpty()) {
+                String[] req = tagsTxt.split(",");
+                for (String t : req) {
+                    if (!us.getTags().toLowerCase().contains(t.trim())) return false;
+                }
+            }
+
+            if (!priorityTxt.equals("All")
+                    && !us.getPriority().equalsIgnoreCase(priorityTxt)) return false;
+
+            if (!statusTxt.equals("All")
+                    && !us.getStatus().equalsIgnoreCase(statusTxt)) return false;
+
+            if (!bvTxt.equals("All")) {
+                if (us.getBusinessValue() != Integer.parseInt(bvTxt)) return false;
+            }
+
+            if (!effTxt.equals("All")) {
+                if (us.getEffortLevel() != Integer.parseInt(effTxt)) return false;
+            }
+
+            if (!sessionTxt.equals("All")) {
+                int sid = Integer.parseInt(
+                        sessionTxt.substring(sessionTxt.indexOf("ID:") + 3, sessionTxt.indexOf(")"))
+                );
+                if (us.getLinkedSessions() == null
+                        || !us.getLinkedSessions().contains(String.valueOf(sid))) return false;
+            }
+
+            return true;
+        }).toList();
+
+        for (UserStoryModel story : filtered) {
 
             String assigneeName = "";
             if (story.getAssigneeId() != null) {
@@ -236,7 +310,7 @@ public class UserStoryListViewUI extends JPanel {
             }
 
             model.addRow(new Object[]{
-            		false, //checkbox unchecked by default
+                    false,
                     story.getId(),
                     story.getTitle(),
                     story.getDescription(),
@@ -249,109 +323,109 @@ public class UserStoryListViewUI extends JPanel {
                     story.getStatus(),
                     story.getLinkedSessionsTitle(),
                     assigneeName,
-                    "Edit" // the value for the button column (not actually used)
+                    "Edit"
             });
         }
     }
 
-    public void refreshTable() {
-        load();
+    private void validateAndExport() {
+        List<UserStoryModel> selected = getSelectedStories();
+
+        if (selected.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "At least one user story must be selected",
+                    "No Selected Stories", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String errormsg = "";
+
+        for (UserStoryModel story : selected) {
+            if (!story.getStatus().equalsIgnoreCase("sprint ready")) {
+                errormsg += "User Story " + story.getTitle() + " is not Sprint Ready\n";
+            }
+        }
+
+        if (!errormsg.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "The User Stories below cannot be exported:\n" + errormsg,
+                    "Export Validation Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        exportToJira(selected);
     }
 
     private List<UserStoryModel> getSelectedStories() {
-        List<UserStoryModel> selected = new ArrayList<>();
+        List<UserStoryModel> list = new ArrayList<>();
 
         for (int i = 0; i < model.getRowCount(); i++) {
-            Boolean checked = (Boolean) model.getValueAt(i, 0);
-
-            if (checked != null && checked) {
-                int id = (int) model.getValueAt(i, 1);
-                UserStoryModel story = UserStoryDataAccess.findById(id);
-                selected.add(story);
+            Boolean selected = (Boolean) model.getValueAt(i, 0);
+            if (selected != null && selected) {
+                int id = (Integer) model.getValueAt(i, 1);
+                UserStoryModel us = DBHelper.getUserStoryById(id);
+                if (us != null) list.add(us);
             }
         }
-        return selected;
-    }
-    
-    // Button Renderer for Edit column 
-    private static class EditButtonRenderer extends JButton implements TableCellRenderer {
 
-        public EditButtonRenderer() {
-            setText("Edit");
-            setFocusPainted(false);
-        }
-
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value,
-                                                       boolean isSelected, boolean hasFocus,
-                                                       int row, int column) {
-            setText("Edit");
-            if (isSelected) {
-                setForeground(table.getSelectionForeground());
-                setBackground(table.getSelectionBackground());
-            } else {
-                setForeground(table.getForeground());
-                setBackground(UIManager.getColor("Button.background"));
-            }
-            return this;
-        }
+        return list;
     }
 
-    // Button Editor for Edit column
-    private static class EditButtonEditor extends AbstractCellEditor implements TableCellEditor, ActionListener {
+    private void exportToJira(List<UserStoryModel> stories) {
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to export " + stories.size() + " User Story(ies) to Jira?",
+                "Confirm Export",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
 
-        private final JButton button;
-        private final JTable table;
-        private final UserStoryListViewUI parent;
-        private int currentRow = -1;
-
-        public EditButtonEditor(JTable table, UserStoryListViewUI parent) {
-            this.table = table;
-            this.parent = parent;
-            this.button = new JButton("Edit");
-            button.setFocusPainted(false);
-            button.addActionListener(this);
+        if (confirmation != JOptionPane.YES_OPTION) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Export cancelled.",
+                    "Cancelled",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
         }
 
-        @Override
-        public Component getTableCellEditorComponent(JTable table, Object value,
-                                                     boolean isSelected, int row, int column) {
-            currentRow = row;
-            button.setText("Edit");
-            return button;
+        JiraCredentialsDialog dlg = new JiraCredentialsDialog(null);
+        dlg.setVisible(true);
+
+        if (!dlg.isConfirmed()) return;
+
+        JiraConfig cfg = dlg.getConfig();
+        if (!cfg.isValid()) {
+            JOptionPane.showMessageDialog(this, "Invalid Jira Config", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
         }
 
-        @Override
-        public Object getCellEditorValue() {
-            return "Edit";
+        JiraExportService service = new JiraExportService(cfg);
+        StringBuilder summary = new StringBuilder();
+
+        for (UserStoryModel story : stories) {
+            String json = JiraIssueMapper.toIssueJson(story, cfg);
+            ExportResult result = service.exportSprintReadySingle(story, json);
+
+            summary.append("Story: ").append(story.getTitle())
+                    .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
+                    .append(result.jiraKey != null ? " | Key: " + result.jiraKey : "")
+                    .append("\n");
         }
 
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            if (currentRow >= 0) {
-                int modelRow = table.convertRowIndexToModel(currentRow);
-                int storyId = (int) table.getModel().getValueAt(modelRow, 1); // hidden ID column
+        JTextArea area = new JTextArea(summary.toString());
+        area.setEditable(false);
 
-                // Open Edit screen
-                new EditUserStoryUI(storyId, parent::refreshTable).setVisible(true);
-            }
-            fireEditingStopped();
-        }
-    }
+        JOptionPane.showMessageDialog(this, new JScrollPane(area),
+                "Export Summary", JOptionPane.INFORMATION_MESSAGE);
 
-
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("User Story Viewer");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-            UserStoryListViewUI userStoryPanel = new UserStoryListViewUI();
-            frame.getContentPane().add(userStoryPanel);
-
-            frame.setSize(1200, 600);
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
+        JOptionPane.showMessageDialog(
+                this,
+                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
+                "Export Complete",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 }
