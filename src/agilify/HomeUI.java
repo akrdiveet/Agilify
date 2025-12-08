@@ -99,7 +99,7 @@ public class HomeUI extends JFrame implements MainToolbar.ToolbarListener {
     public void onLogoutRequested() {
         UserManager.getInstance().logout();
         dispose();
-        new LoginUI();
+        new LoginUI().setVisible(true);
     }
 
     private JPanel createHomePage() {
