@@ -76,6 +76,8 @@ Based on the current system capabilities, you will be able to login and:
 - view/create/edit/add and edit and delete comments on user stories  for POs
 - view the grooming board charts
 
-For export to jira, you can access using your asu id our board on -> https://asu-team-ch.atlassian.net/ using your own email and key if preferred (you can use the credentials mentioned above) but you will need to create your own token following the steps mentioned here: https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
+For export to jira, you can access using your asu SSO login our board on -> https://asu-team-ch.atlassian.net/ using your own asu email. 
+
+You can also export to jira using your asu email and key if preferred instead of the values provided above but you will need to create your own token following the steps mentioned here: https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
 
 
