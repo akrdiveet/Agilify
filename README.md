@@ -50,7 +50,7 @@ Create a necessary tables and columns upon app kickoff
 
 # User Guide
 ### OPTION1
-use the runnable executable jar to  run the app. The app will automatically handle creating the db in the same executable folder location if it doesnt exist, otherwise it will reference it.
+use the runnable executable jar located in the root of our project called Agilify.jar to  run the app. The app will automatically handle creating the db in the same executable folder location if it doesnt exist, otherwise it will reference it.
 
 ### OPTION2
 in your IDE import this project as a java project, run main.java as the entry point to the system. A login popup will be displayed and you can use any of the credentials mentioned above to simulate the system for  a specific role.
