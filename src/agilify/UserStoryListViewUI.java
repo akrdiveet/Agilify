@@ -7,6 +7,7 @@ import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.util.List;
 import java.util.ArrayList;
+
 import agilify.integration.jira.ExportResult;
 import agilify.integration.jira.JiraConfig;
 import agilify.integration.jira.JiraCredentialsDialog;
@@ -66,6 +67,9 @@ public class UserStoryListViewUI extends JPanel {
 
         header.add(functionButtons, BorderLayout.EAST);
 
+        // ----------------------------
+        // SEARCH BLOCK
+        // ----------------------------
         JPanel searchBlock = new JPanel(new BorderLayout());
         searchBlock.setBackground(Color.WHITE);
         searchBlock.setBorder(BorderFactory.createEmptyBorder(5, 20, 0, 20));
@@ -107,7 +111,6 @@ public class UserStoryListViewUI extends JPanel {
         titleFilter.putClientProperty("JTextField.placeholderText", "Title...");
         descFilter.putClientProperty("JTextField.placeholderText", "Description...");
         tagsFilter.putClientProperty("JTextField.placeholderText", "Tags...");
-        sessionFilter.putClientProperty("JComboBox.placeholderText", "Session...");
 
         int row = 0;
 
@@ -134,6 +137,7 @@ public class UserStoryListViewUI extends JPanel {
         gbc.gridx = 1;
         filterPanel.add(sessionFilter, gbc);
 
+        // RIGHT COLUMN
         row = 0;
         gbc.gridx = 2; gbc.gridy = row;
         filterPanel.add(new JLabel("Search by Description"), gbc);
@@ -158,6 +162,7 @@ public class UserStoryListViewUI extends JPanel {
         gbc.gridx = 3;
         filterPanel.add(tagsFilter, gbc);
 
+        // CLEAR BUTTON
         gbc.gridx = 0;
         gbc.gridy = 4;
         gbc.gridwidth = 4;
@@ -188,6 +193,7 @@ public class UserStoryListViewUI extends JPanel {
             load();
         });
 
+        // Live update listeners
         DocumentListener live = new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { load(); }
             public void removeUpdate(DocumentEvent e) { load(); }
@@ -203,7 +209,9 @@ public class UserStoryListViewUI extends JPanel {
         sessionFilter.addActionListener(e -> load());
         effortFilter.addActionListener(e -> load());
 
-        // TABLE MODEL
+        // ----------------------------
+        // TABLE
+        // ----------------------------
         model = new DefaultTableModel(
                 new Object[]{
                         "Select", "ID", "Title", "Description",
@@ -227,9 +235,7 @@ public class UserStoryListViewUI extends JPanel {
 
         table = new JTable(model);
         table.setRowHeight(32);
-        table.setShowGrid(true);
         table.setGridColor(new Color(220, 220, 220));
-        table.setFillsViewportHeight(true);
 
         JTableHeader th = table.getTableHeader();
         th.setFont(th.getFont().deriveFont(Font.BOLD));
@@ -246,6 +252,9 @@ public class UserStoryListViewUI extends JPanel {
         load();
     }
 
+    // ----------------------------
+    // LOAD + FILTER
+    // ----------------------------
     private void load() {
 
         model.setRowCount(0);
@@ -259,8 +268,8 @@ public class UserStoryListViewUI extends JPanel {
         String priorityTxt = priorityFilter.getSelectedItem().toString();
         String statusTxt = statusFilter.getSelectedItem().toString();
         String bvTxt = bvFilter.getSelectedItem().toString();
-        String sessionTxt = sessionFilter.getSelectedItem().toString();
         String effTxt = effortFilter.getSelectedItem().toString();
+        String sessionTxt = sessionFilter.getSelectedItem().toString();
 
         List<UserStoryModel> filtered = stories.stream().filter(us -> {
 
@@ -273,7 +282,8 @@ public class UserStoryListViewUI extends JPanel {
             if (!tagsTxt.isEmpty()) {
                 String[] req = tagsTxt.split(",");
                 for (String t : req) {
-                    if (!us.getTags().toLowerCase().contains(t.trim())) return false;
+                    if (!us.getTags().toLowerCase().contains(t.trim()))
+                        return false;
                 }
             }
 
@@ -283,23 +293,22 @@ public class UserStoryListViewUI extends JPanel {
             if (!statusTxt.equals("All")
                     && !us.getStatus().equalsIgnoreCase(statusTxt)) return false;
 
-            if (!bvTxt.equals("All")) {
-                if (us.getBusinessValue() != Integer.parseInt(bvTxt)) return false;
-            }
+            if (!bvTxt.equals("All")
+                    && us.getBusinessValue() != Integer.parseInt(bvTxt)) return false;
 
-            if (!effTxt.equals("All")) {
-                if (us.getEffortLevel() != Integer.parseInt(effTxt)) return false;
-            }
+            if (!effTxt.equals("All")
+                    && us.getEffortLevel() != Integer.parseInt(effTxt)) return false;
 
             if (!sessionTxt.equals("All")) {
                 int sid = Integer.parseInt(
                         sessionTxt.substring(sessionTxt.indexOf("ID:") + 3, sessionTxt.indexOf(")"))
                 );
-                if (us.getLinkedSessions() == null
-                        || !us.getLinkedSessions().contains(String.valueOf(sid))) return false;
+                if (us.getLinkedSessions() == null ||
+                        !us.getLinkedSessions().contains(String.valueOf(sid))) return false;
             }
 
             return true;
+
         }).toList();
 
         for (UserStoryModel story : filtered) {
@@ -328,6 +337,9 @@ public class UserStoryListViewUI extends JPanel {
         }
     }
 
+    // ----------------------------
+    // VALIDATE EXPORT
+    // ----------------------------
     private void validateAndExport() {
         List<UserStoryModel> selected = getSelectedStories();
 
@@ -356,6 +368,9 @@ public class UserStoryListViewUI extends JPanel {
         exportToJira(selected);
     }
 
+    // ----------------------------
+    // GET SELECTED ROWS
+    // ----------------------------
     private List<UserStoryModel> getSelectedStories() {
         List<UserStoryModel> list = new ArrayList<>();
 
@@ -371,6 +386,9 @@ public class UserStoryListViewUI extends JPanel {
         return list;
     }
 
+    // ----------------------------
+    // EXPORT TO JIRA (YOUR VERSION)
+    // ----------------------------
     private void exportToJira(List<UserStoryModel> stories) {
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
@@ -405,9 +423,16 @@ public class UserStoryListViewUI extends JPanel {
         JiraExportService service = new JiraExportService(cfg);
         StringBuilder summary = new StringBuilder();
 
+        // Count successes and failures
+        int successCount = 0;
+        int failCount = 0;
+
         for (UserStoryModel story : stories) {
             String json = JiraIssueMapper.toIssueJson(story, cfg);
             ExportResult result = service.exportSprintReadySingle(story, json);
+
+            if (result.success) successCount++;
+            else failCount++;
 
             summary.append("Story: ").append(story.getTitle())
                     .append(" → ").append(result.success ? "SUCCESS" : "FAILED")
@@ -415,17 +440,30 @@ public class UserStoryListViewUI extends JPanel {
                     .append("\n");
         }
 
+        // Show summary window
         JTextArea area = new JTextArea(summary.toString());
         area.setEditable(false);
-
         JOptionPane.showMessageDialog(this, new JScrollPane(area),
                 "Export Summary", JOptionPane.INFORMATION_MESSAGE);
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Successfully exported " + stories.size() + " User Story(ies) to Jira!",
-                "Export Complete",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        // FINAL STATUS POPUP
+        if (failCount == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "All " + successCount + " User Stories exported successfully!",
+                    "Export Successful",
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
+        else if (successCount == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Export failed for ALL selected User Stories.",
+                    "Export Failed",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+        else {
+            JOptionPane.showMessageDialog(this,
+                    successCount + " succeeded, " + failCount + " failed.",
+                    "Partial Success",
+                    JOptionPane.WARNING_MESSAGE);
+        }
     }
 }
