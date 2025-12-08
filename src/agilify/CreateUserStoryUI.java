@@ -337,7 +337,8 @@ public class CreateUserStoryUI extends JFrame {
                 session,
                 effort,
                 bv,
-                status
+                status,
+                null
         );
 
         if (success) {

@@ -279,7 +279,8 @@ public class EditUserStoryUI extends JFrame {
                 linkedSessions, 
                 dependencies,
                 tags,
-                status
+                status,
+                null
         );
 
         boolean ok = UserStoryDataAccess.update(updated);

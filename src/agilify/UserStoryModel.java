@@ -17,6 +17,7 @@ public class UserStoryModel {
     private String dependencies;
     private String tags;
     private String status;
+    private Integer assigneeId;
 
     // User Story constructor
     public UserStoryModel(
@@ -30,7 +31,8 @@ public class UserStoryModel {
             String linkedSessions,
             String dependencies,
             String tags,
-            String status
+            String status,
+            Integer assigneeId
     ) {
         this.id = id;
         this.title = title;
@@ -43,10 +45,10 @@ public class UserStoryModel {
         this.dependencies = dependencies;
         this.tags = tags;
         this.status = status;
+        this.assigneeId = assigneeId;
     }
 
-    // ====== GETTERS & SETTERS ======
-
+    //GETTERS & SETTERS
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
@@ -69,9 +71,20 @@ public class UserStoryModel {
     public void setEffortLevel(int effortLevel) { this.effortLevel = effortLevel; }
 
     public String getLinkedSessions() { return linkedSessions; }
-    public void setLinkedSessions(String linkedSessions) { 
-        this.linkedSessions = linkedSessions; 
-    }
+    public void setLinkedSessions(String linkedSessions) { this.linkedSessions = linkedSessions; }
+
+    public String getDependencies() { return dependencies; }
+    public void setDependencies(String dependencies) { this.dependencies = dependencies; }
+
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    // From main
+    public Integer getAssigneeId() { return assigneeId; }
+    public void setAssigneeId(Integer assigneeId) { this.assigneeId = assigneeId; }
 
     public String getLinkedSessionsTitle() {
         if (linkedSessions == null || linkedSessions.isBlank()) {
@@ -88,15 +101,12 @@ public class UserStoryModel {
                 if (session != null) {
                     titles.add(session.getTitle());
                 }
-            } catch (Exception ignored) { }
+            } catch (Exception ignored) {}
         }
 
         return String.join(", ", titles);
     }
 
-    public String getDependencies() { return dependencies; }
-    public void setDependencies(String dependencies) { this.dependencies = dependencies; }
-    
     public String getDependenciesTitle() {
         if (dependencies == null || dependencies.isBlank()) {
             return "";
@@ -117,10 +127,4 @@ public class UserStoryModel {
 
         return String.join(", ", titles);
     }
-
-    public String getTags() { return tags; }
-    public void setTags(String tags) { this.tags = tags; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 }
