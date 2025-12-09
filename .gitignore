@@ -8,3 +8,6 @@ test.db
 /bin/
 *.log
 
+target/
+*.class
+target/
