@@ -8,3 +8,9 @@ test.db
 /bin/
 *.log
 
+target/
+*.class
+target/
+.classpath
+.project
+.settings/

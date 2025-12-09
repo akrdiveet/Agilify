@@ -55,6 +55,12 @@ use the runnable executable jar located in the root of our project called Agilif
 ### OPTION2
 in your IDE import this project as a java project, run main.java as the entry point to the system. A login popup will be displayed and you can use any of the credentials mentioned above to simulate the system for  a specific role.
 
+
+### OPTION3
+From the root of the Agilify project (where pom.xml is located), run:
+> mvn clean package
+> java -jar target/agilify-1.0.0-jar-with-dependencies.jar
+
 ### Export to Jira popup credentials
 #### Jira base URL
 https://asu-team-ch.atlassian.net/
