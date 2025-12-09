@@ -11,3 +11,6 @@ test.db
 target/
 *.class
 target/
+.classpath
+.project
+.settings/
