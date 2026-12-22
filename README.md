@@ -1,4 +1,7 @@
 # Agilify — Agile Sprint Management Tool
+
+This is my personal copy of a five-person Arizona State University team project. I worked on user-story editing, comments, assignee handling, sprint charts, and the Jira export connection.
+
 Agilify is a lightweight Agile RE management tool built in Java with SQLite.
 It helps teams document ideas discussed during storming sessions between stakeholders and product managers, and later convert those ideas into user stories linked to their original sessions.
 User stories can then be refined through collaborative comments and updates by developers, the Product Owner, and the Scrum Master. Once a user story becomes sprint-ready, it is eligible for export to Jira, where sprint execution and project tracking continue.
